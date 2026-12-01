@@ -1,3 +1,10 @@
+## [1.10.3](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.10.2...v1.10.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* Latest cfl package ([dae88ec](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/commit/dae88ecf71bcfce9166b7c4de1c207aeb5b44406))
+
 ## [1.10.2](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.10.1...v1.10.2) (2026-12-01)
 
 
