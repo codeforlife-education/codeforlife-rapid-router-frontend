@@ -1,3 +1,10 @@
+## [1.10.2](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.10.1...v1.10.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* Adapt app to legacy app ([5b25594](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/commit/5b255942527a5d68d5b01e8775ca4d519aee54dc))
+
 ## [1.10.1](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.10.0...v1.10.1) (2026-11-24)
 
 
