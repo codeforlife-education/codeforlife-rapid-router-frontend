@@ -1,8 +1,8 @@
 import { Route } from "react-router"
 
 import Level, { type LevelProps } from "../pages/level/Level"
+import paths, { patterns } from "./paths"
 import LevelCreator from "../pages/levelCreator/LevelCreator"
-import paths from "./paths"
 
 const levels = [
   {
@@ -1290,14 +1290,15 @@ const levels = [
 
 export default (
   <>
+    <Route path={patterns.rapidRouter.levelEditor} element={<LevelCreator />} />
     <Route
-      path={paths.rapidRouter.level.creator._}
+      path={patterns.rapidRouter.levelEditorWithId}
       element={<LevelCreator />}
     />
     {levels.map(({ id, tilemapGroup, ...levelProps }) => (
       <Route
         key={`${tilemapGroup}-level-${id}`}
-        path={paths.rapidRouter.level.id[id]._}
+        path={paths.rapidRouter.level(id)}
         element={
           <Level
             // Remount when moving between levels (e.g. "Next level"), so no
@@ -1311,6 +1312,6 @@ export default (
         }
       />
     ))}
-    <Route path={paths.rapidRouter.level.id._} element={<Level />} />
+    <Route path={patterns.rapidRouter.custom} element={<Level />} />
   </>
 )

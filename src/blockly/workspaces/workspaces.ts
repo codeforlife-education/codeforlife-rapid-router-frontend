@@ -11,6 +11,7 @@ import {
 } from "../blocks"
 import { type Language, getBlocklyMessages } from "../messages"
 import type { Level } from "../../api/level"
+import { STATIC_URL } from "../../app/static"
 import type { TilemapGroup } from "../../phaser/tilemaps"
 import { getSettingsCookie } from "../../app/utils"
 
@@ -307,7 +308,7 @@ function updateFlyoutInstanceLabels(
 }
 
 /** Where Blockly's media is self-hosted (copied there by vite.config.ts). */
-const BLOCKLY_MEDIA_PATH = "/blockly/media/"
+const BLOCKLY_MEDIA_PATH = `${STATIC_URL}blockly/media/`
 
 /**
  * Blockly v13 changed the default renderer from geras to thrasos. Pin geras so

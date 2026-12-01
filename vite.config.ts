@@ -10,6 +10,8 @@ import {
 import { mergeConfig as mergeVitestConfig } from "vitest/config"
 import { viteStaticCopy } from "vite-plugin-static-copy"
 
+import { STATIC_DIR } from "./src/app/static"
+
 export default ({ isSsrBuild }: ViteConfigEnv) => {
   let viteConfig = defineViteConfig({
     ssr: {
@@ -29,8 +31,8 @@ export default ({ isSsrBuild }: ViteConfigEnv) => {
       viteStaticCopy({
         // Self-host Pyodide's runtime (wasm/stdlib, several MB) so it's
         // served from our own origin instead of fetching it from a CDN at
-        // runtime, so `loadPyodide({ indexURL: "/pyodide/" })` resolves
-        // same-origin in both dev and production builds.
+        // runtime, so `loadPyodide({ indexURL })` resolves same-origin in both
+        // dev and production builds.
         targets: [
           "pyodide.asm.mjs",
           "pyodide.asm.wasm",
@@ -39,7 +41,7 @@ export default ({ isSsrBuild }: ViteConfigEnv) => {
           "python_stdlib.zip",
         ].map(fileName => ({
           src: `node_modules/pyodide/${fileName}`,
-          dest: "pyodide",
+          dest: `${STATIC_DIR}/pyodide`,
           rename: { stripBase: true },
         })),
       }),
@@ -50,13 +52,16 @@ export default ({ isSsrBuild }: ViteConfigEnv) => {
         targets: [
           {
             src: "node_modules/blockly/media/*",
-            dest: "blockly/media",
+            dest: `${STATIC_DIR}/blockly/media`,
             rename: { stripBase: true },
           },
         ],
       }),
     ],
     build: {
+      // Emit bundled assets (JS, CSS, images, workers) under the SPA's static
+      // prefix so App Engine's dispatch rules route them to this service.
+      assetsDir: `${STATIC_DIR}/assets`,
       // Phaser is a massive game engine. Even when heavily minified, the core
       // engine often hovers around or above 500 KB (default) so setting to 1000
       // tells Vite, "I know this file is huge, don't warn me about it."
@@ -86,5 +91,12 @@ export default ({ isSsrBuild }: ViteConfigEnv) => {
 
   viteConfig = mergeViteConfig(workspaceViteConfig, viteConfig)
 
-  return mergeVitestConfig(viteConfig, workspaceVitestConfig)
+  return mergeVitestConfig(viteConfig, {
+    ...workspaceVitestConfig,
+    test: {
+      ...workspaceVitestConfig.test,
+      // This service has no tests yet, which vitest treats as a failure.
+      passWithNoTests: true,
+    },
+  })
 }

@@ -159,15 +159,10 @@ const Custom: FC<CustomProps> = () =>
   useParamsRequired({
     shape: { id: yup.number().required().min(1) },
     children: ({ id }) => <InnerCustom id={id} />,
-    onValidationError: navigate => {
-      // Redirect to home with error message
-      navigate(paths._, {
-        state: {
-          notifications: [
-            { props: { error: true, children: "Invalid level ID" } },
-          ],
-        },
-      })
+    onValidationError: () => {
+      // The level selection page is served by the legacy app, so this needs a
+      // full page load. Replace (rather than push) so "back" skips the bad URL.
+      window.location.replace(paths.rapidRouter.levels)
     },
   })
 

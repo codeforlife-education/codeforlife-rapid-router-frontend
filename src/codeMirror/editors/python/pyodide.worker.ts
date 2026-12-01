@@ -17,6 +17,7 @@ import LevelSimulator, {
   type LevelOutcome,
   type SimulatorCommand,
 } from "../../../phaser/LevelSimulator"
+import { STATIC_URL } from "../../../app/static"
 import { getTilemap } from "../../../phaser/tilemaps/load"
 
 // Defines the `van` module's `Van` class (see PYTHON_STARTER_CODE) in terms
@@ -56,7 +57,7 @@ export type WorkerResponse =
 let pyodidePromise: Promise<PyodideInterface> | null = null
 function getPyodide() {
   // Self-hosted assets (see vite.config.ts) - never fetched from a CDN.
-  pyodidePromise ??= loadPyodide({ indexURL: "/pyodide/" })
+  pyodidePromise ??= loadPyodide({ indexURL: `${STATIC_URL}pyodide/` })
   return pyodidePromise
 }
 

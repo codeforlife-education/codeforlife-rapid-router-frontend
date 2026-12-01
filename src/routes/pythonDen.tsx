@@ -709,7 +709,7 @@ export default (
     {levels.map(({ id, tilemapGroup, ...levelProps }) => (
       <Route
         key={`${tilemapGroup}-level-${id}`}
-        path={paths.pythonDen.level.id[id]._}
+        path={paths.pythonDen.level(id)}
         element={
           <Level
             // Remount when moving between levels (e.g. "Next level"), so no

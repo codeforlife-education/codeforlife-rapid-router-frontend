@@ -1,10 +1,8 @@
-import general from "./general"
 import pythonDen from "./pythonDen"
 import rapidRouter from "./rapidRouter"
 
 const routes = (
   <>
-    {general}
     {rapidRouter}
     {pythonDen}
   </>

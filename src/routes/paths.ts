@@ -1,147 +1,61 @@
-import { path as _ } from "codeforlife/utils/router"
+/**
+ * The SPA's URLs.
+ *
+ * These deliberately match the legacy Django app's URLs (with trailing
+ * slashes) so that, from a user's point of view, no URL changes when the SPA
+ * replaces the legacy game. The `codeforlife/utils/router` `path()` helper is
+ * not used because it strips trailing slashes.
+ *
+ * Paths marked "legacy" are served by the legacy Django app, not the SPA, so
+ * they must be navigated to with a full page load (see `navigateToLegacy`).
+ */
 
-const paths = _("", {
-  rapidRouter: _("/rapid-router", {
-    level: _("/level", {
-      id: _("/:id", {
-        1: _({ id: "1" }),
-        2: _({ id: "2" }),
-        3: _({ id: "3" }),
-        4: _({ id: "4" }),
-        5: _({ id: "5" }),
-        6: _({ id: "6" }),
-        7: _({ id: "7" }),
-        8: _({ id: "8" }),
-        9: _({ id: "9" }),
-        10: _({ id: "10" }),
-        11: _({ id: "11" }),
-        12: _({ id: "12" }),
-        13: _({ id: "13" }),
-        14: _({ id: "14" }),
-        15: _({ id: "15" }),
-        16: _({ id: "16" }),
-        17: _({ id: "17" }),
-        18: _({ id: "18" }),
-        19: _({ id: "19" }),
-        20: _({ id: "20" }),
-        21: _({ id: "21" }),
-        22: _({ id: "22" }),
-        23: _({ id: "23" }),
-        24: _({ id: "24" }),
-        25: _({ id: "25" }),
-        26: _({ id: "26" }),
-        27: _({ id: "27" }),
-        28: _({ id: "28" }),
-        29: _({ id: "29" }),
-        30: _({ id: "30" }),
-        31: _({ id: "31" }),
-        32: _({ id: "32" }),
-        33: _({ id: "33" }),
-        34: _({ id: "34" }),
-        35: _({ id: "35" }),
-        36: _({ id: "36" }),
-        37: _({ id: "37" }),
-        38: _({ id: "38" }),
-        39: _({ id: "39" }),
-        40: _({ id: "40" }),
-        41: _({ id: "41" }),
-        42: _({ id: "42" }),
-        43: _({ id: "43" }),
-        44: _({ id: "44" }),
-        45: _({ id: "45" }),
-        46: _({ id: "46" }),
-        47: _({ id: "47" }),
-        48: _({ id: "48" }),
-        49: _({ id: "49" }),
-        50: _({ id: "50" }),
-        51: _({ id: "51" }),
-        52: _({ id: "52" }),
-        53: _({ id: "53" }),
-        54: _({ id: "54" }),
-        55: _({ id: "55" }),
-        56: _({ id: "56" }),
-        57: _({ id: "57" }),
-        58: _({ id: "58" }),
-        59: _({ id: "59" }),
-        60: _({ id: "60" }),
-        61: _({ id: "61" }),
-        62: _({ id: "62" }),
-        63: _({ id: "63" }),
-        64: _({ id: "64" }),
-        65: _({ id: "65" }),
-        66: _({ id: "66" }),
-        67: _({ id: "67" }),
-        68: _({ id: "68" }),
-        69: _({ id: "69" }),
-        70: _({ id: "70" }),
-        71: _({ id: "71" }),
-        72: _({ id: "72" }),
-        73: _({ id: "73" }),
-        74: _({ id: "74" }),
-        75: _({ id: "75" }),
-        76: _({ id: "76" }),
-        77: _({ id: "77" }),
-        78: _({ id: "78" }),
-        79: _({ id: "79" }),
-      }),
-      creator: _("/creator"),
-    }),
-  }),
-  pythonDen: _("/python-den", {
-    level: _("/level", {
-      id: _("/:id", {
-        1: _({ id: "1" }),
-        2: _({ id: "2" }),
-        3: _({ id: "3" }),
-        4: _({ id: "4" }),
-        5: _({ id: "5" }),
-        6: _({ id: "6" }),
-        7: _({ id: "7" }),
-        8: _({ id: "8" }),
-        9: _({ id: "9" }),
-        10: _({ id: "10" }),
-        11: _({ id: "11" }),
-        12: _({ id: "12" }),
-        13: _({ id: "13" }),
-        14: _({ id: "14" }),
-        15: _({ id: "15" }),
-        16: _({ id: "16" }),
-        17: _({ id: "17" }),
-        18: _({ id: "18" }),
-        19: _({ id: "19" }),
-        20: _({ id: "20" }),
-        21: _({ id: "21" }),
-        22: _({ id: "22" }),
-        23: _({ id: "23" }),
-        24: _({ id: "24" }),
-        25: _({ id: "25" }),
-        26: _({ id: "26" }),
-        27: _({ id: "27" }),
-        28: _({ id: "28" }),
-        29: _({ id: "29" }),
-        30: _({ id: "30" }),
-        31: _({ id: "31" }),
-        32: _({ id: "32" }),
-        33: _({ id: "33" }),
-        34: _({ id: "34" }),
-        35: _({ id: "35" }),
-        36: _({ id: "36" }),
-        37: _({ id: "37" }),
-        38: _({ id: "38" }),
-        39: _({ id: "39" }),
-        40: _({ id: "40" }),
-        41: _({ id: "41" }),
-        42: _({ id: "42" }),
-        43: _({ id: "43" }),
-        44: _({ id: "44" }),
-        45: _({ id: "45" }),
-        46: _({ id: "46" }),
-        47: _({ id: "47" }),
-        48: _({ id: "48" }),
-        49: _({ id: "49" }),
-      }),
-    }),
-  }),
-})
+import type { TilemapGroup } from "../phaser/tilemaps"
+
+const RAPID_ROUTER = "/rapidrouter"
+const PYTHON_DEN = "/pythonden"
+
+/** The number of default levels in each tilemap group. */
+export const LEVEL_COUNTS: Record<TilemapGroup, number> = {
+  rapidRouter: 79,
+  pythonDen: 49,
+}
+
+const paths = {
+  rapidRouter: {
+    /** Legacy: the Rapid Router level selection page. */
+    levels: `${RAPID_ROUTER}/`,
+    /** A default level, e.g. `/rapidrouter/5/`. */
+    level: (id: number | string) => `${RAPID_ROUTER}/${id}/`,
+    /** A custom (user-created) level, e.g. `/rapidrouter/custom/123/`. */
+    custom: (id: number | string) => `${RAPID_ROUTER}/custom/${id}/`,
+    /** The level editor, optionally with a custom level loaded into it. */
+    levelEditor: (id?: number | string) =>
+      `${RAPID_ROUTER}/level_editor/${id === undefined ? "" : `${id}/`}`,
+  },
+  pythonDen: {
+    /** Legacy: the Python Den level selection page. */
+    levels: `${PYTHON_DEN}/`,
+    /** A default level, e.g. `/pythonden/5/`. */
+    level: (id: number | string) => `${PYTHON_DEN}/${id}/`,
+  },
+} as const
+
+/** React Router route patterns for the paths above. */
+export const patterns = {
+  rapidRouter: {
+    custom: paths.rapidRouter.custom(":id"),
+    levelEditor: paths.rapidRouter.levelEditor(),
+    levelEditorWithId: paths.rapidRouter.levelEditor(":id"),
+  },
+} as const
+
+/**
+ * Navigate to a page served by the legacy Django app. A full page load is
+ * required because the page isn't one of the SPA's routes.
+ */
+export function navigateToLegacy(path: string) {
+  window.location.assign(path)
+}
 
 export default paths

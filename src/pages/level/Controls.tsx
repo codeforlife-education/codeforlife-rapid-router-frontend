@@ -16,7 +16,6 @@ import {
 import { type FC, useCallback, useEffect, useState } from "react"
 import { Divider } from "@mui/material"
 import type { PayloadAction } from "@reduxjs/toolkit"
-import { useNavigate } from "react-router"
 
 import * as miniDrawers from "../../components/miniDrawers"
 import {
@@ -51,7 +50,8 @@ import HintModal from "./HintModal"
 import { type Level } from "../../api/level"
 import type { TilemapGroup } from "../../phaser/tilemaps"
 import { ZoomControls } from "../../phaser"
-import { paths } from "../../routes"
+import { getLevelsPath } from "./levelPaths"
+import { navigateToLegacy } from "../../routes/paths"
 import { usePlayInterval } from "../../phaser/usePlayInterval"
 
 type BaseControlsProps = {
@@ -107,7 +107,6 @@ const Base: FC<
   const [hintModalOpen, setHintModalOpen] = useState(false)
   const [solving, setSolving] = useState(false)
   const dispatch = useAppDispatch()
-  const navigate = useNavigate()
   const settings = useSettings()
   const gameIsDefined = useGameIsDefined()
   const gameOnLastStep = useGameOnLastStep()
@@ -291,7 +290,7 @@ const Base: FC<
           isDrawerOpen={isDrawerOpen}
           text="Exit"
           icon={<ExitToAppIcon />}
-          onClick={() => void navigate(paths._)}
+          onClick={() => navigateToLegacy(getLevelsPath(level.tilemapGroup))}
         />
       </miniDrawers.MiniDrawer>
       <HintModal
