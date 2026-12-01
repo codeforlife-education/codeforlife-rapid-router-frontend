@@ -1,3 +1,10 @@
+# [1.11.0](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.10.3...v1.11.0) (2026-12-01)
+
+
+### Features
+
+* retrieve session ([d2d795a](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/commit/d2d795a9a4cd7b561a10e9ece3dec00d59c02957))
+
 ## [1.10.3](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.10.2...v1.10.3) (2026-12-01)
 
 
