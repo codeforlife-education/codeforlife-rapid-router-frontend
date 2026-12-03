@@ -1,6 +1,13 @@
 import * as yup from "yup"
-import { type FC, type ReactNode, useMemo, useRef, useState } from "react"
-import { Box } from "@mui/material"
+import { Box, CircularProgress } from "@mui/material"
+import {
+  type FC,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { handleResultState } from "codeforlife/utils/api"
 import { useParamsRequired } from "codeforlife/hooks"
 
@@ -36,10 +43,17 @@ import {
   type ReadOnlyPythonEditorProps,
   type WriteablePythonEditorProps,
 } from "../../codeMirror/editors/python"
+import {
+  getLevelsPath,
+  getLoginRequiredPath,
+  isLoginRequired,
+} from "./levelPaths"
 import { getMaxInstances, getToolboxContents } from "../../blockly/workspaces"
 import { CHARACTER_COMMANDS } from "../../app/character"
 import type { WriteableEditorRef } from "../../codeMirror/editors"
 import { paths } from "../../routes"
+import { useLockedLevelIds } from "../../api/defaultLevels"
+import { useRetrieveSessionQuery } from "../../api/session"
 
 /** Identifies which tilemap to load - a predefined group+id pair (dynamically
  * imported), or an already-fetched custom level's exported tilemap. */
@@ -214,10 +228,77 @@ const Resolved: FC<ResolvedProps> = ({ maxFuel, ...level }) => {
   )
 }
 
+/** Shown while working out whether the user can play the level. */
+const Loading: FC = () => (
+  <Box
+    sx={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      height: "100vh",
+    }}
+  >
+    <CircularProgress />
+  </Box>
+)
+
+/**
+ * Enforces legacy's access rules before rendering a default level: logged-out
+ * users can't play levels that need a login, and students can't play levels
+ * locked for their class. Shows a loading state until it knows (including
+ * when rendered on the server, which doesn't know the user), so the level
+ * never flashes up before a redirect.
+ *
+ * Fails closed: if the session can't be fetched, the user is treated as
+ * logged out, and if a student's locks can't be fetched, they're sent back to
+ * level selection.
+ */
+const DefaultLevelGate: FC<{
+  id: number
+  tilemapGroup: TilemapGroup
+  children: ReactNode
+}> = ({ id, tilemapGroup, children }) => {
+  const session = useRetrieveSessionQuery()
+  const lockedIds = useLockedLevelIds(tilemapGroup)
+
+  let redirectPath: string | undefined
+  let canPlay = false
+  if (session.data || session.isError) {
+    // Treat the user as logged out if the session couldn't be fetched.
+    const user = session.data?.user ?? null
+    if (!user && isLoginRequired(id, tilemapGroup)) {
+      redirectPath = getLoginRequiredPath(tilemapGroup)
+    } else if (lockedIds === null || lockedIds?.includes(id)) {
+      redirectPath = getLevelsPath(tilemapGroup)
+    } else if (lockedIds) {
+      canPlay = true
+    }
+  }
+
+  useEffect(() => {
+    if (session.error)
+      console.error("Failed to get the session.", session.error)
+  }, [session.error])
+
+  // Both destinations are served by the legacy app, so this needs a full page
+  // load. Replace (rather than push) so "back" doesn't return to this level.
+  useEffect(() => {
+    if (redirectPath) window.location.replace(redirectPath)
+  }, [redirectPath])
+
+  return canPlay ? <>{children}</> : <Loading />
+}
+
 export type PredefinedProps = { tilemapGroup: TilemapGroup } & ResolvedProps
 export type LevelProps = PredefinedProps | CustomProps
 
 const Level: FC<LevelProps> = level =>
-  "id" in level ? <Resolved {...level} /> : <Custom />
+  "id" in level ? (
+    <DefaultLevelGate id={level.id} tilemapGroup={level.tilemapGroup}>
+      <Resolved {...level} />
+    </DefaultLevelGate>
+  ) : (
+    <Custom />
+  )
 
 export default Level

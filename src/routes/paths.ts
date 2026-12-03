@@ -7,7 +7,8 @@
  * not used because it strips trailing slashes.
  *
  * Paths marked "legacy" are served by the legacy Django app, not the SPA, so
- * they must be navigated to with a full page load (see `navigateToLegacy`).
+ * they must be navigated to with a full page load (see `navigateToLegacy` in
+ * `codeforlife/utils/legacy`).
  */
 
 import type { TilemapGroup } from "../phaser/tilemaps"
@@ -50,12 +51,10 @@ export const patterns = {
   },
 } as const
 
-/**
- * Navigate to a page served by the legacy Django app. A full page load is
- * required because the page isn't one of the SPA's routes.
- */
-export function navigateToLegacy(path: string) {
-  window.location.assign(path)
+export function getCurrentLevelsPath() {
+  return window.location.pathname.startsWith(paths.pythonDen.levels)
+    ? paths.pythonDen.levels
+    : paths.rapidRouter.levels
 }
 
 export default paths
