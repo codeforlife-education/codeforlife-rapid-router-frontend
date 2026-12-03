@@ -16,6 +16,7 @@ import {
 import { type FC, useCallback, useEffect, useState } from "react"
 import { Divider } from "@mui/material"
 import type { PayloadAction } from "@reduxjs/toolkit"
+import { navigateToLegacy } from "codeforlife/utils/legacy"
 
 import * as miniDrawers from "../../components/miniDrawers"
 import {
@@ -51,8 +52,8 @@ import { type Level } from "../../api/level"
 import type { TilemapGroup } from "../../phaser/tilemaps"
 import { ZoomControls } from "../../phaser"
 import { getLevelsPath } from "./levelPaths"
-import { navigateToLegacy } from "../../routes/paths"
 import { usePlayInterval } from "../../phaser/usePlayInterval"
+import { useRetrieveSessionQuery } from "../../api/session"
 
 type BaseControlsProps = {
   level: Pick<Level, "id" | "hint"> & { tilemapGroup?: TilemapGroup }
@@ -106,6 +107,9 @@ const Base: FC<
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [hintModalOpen, setHintModalOpen] = useState(false)
   const [solving, setSolving] = useState(false)
+  const session = useRetrieveSessionQuery()
+  const canLoadSolution =
+    session.data?.user?.type === "teacher" && Boolean(level.tilemapGroup)
   const dispatch = useAppDispatch()
   const settings = useSettings()
   const gameIsDefined = useGameIsDefined()
@@ -216,17 +220,19 @@ const Base: FC<
           }}
         />
         <Divider />
-        <miniDrawers.ButtonItem
-          isDrawerOpen={isDrawerOpen}
-          text="Solve"
-          icon={<CheckIcon />}
-          disabled={solving}
-          onClick={() => {
-            clearPlayInterval()
-            setSolving(true)
-            void onLoadSolution().finally(() => setSolving(false))
-          }}
-        />
+        {canLoadSolution && (
+          <miniDrawers.ButtonItem
+            isDrawerOpen={isDrawerOpen}
+            text="Solve"
+            icon={<CheckIcon />}
+            disabled={solving}
+            onClick={() => {
+              clearPlayInterval()
+              setSolving(true)
+              void onLoadSolution().finally(() => setSolving(false))
+            }}
+          />
+        )}
         {onLanguageChange && (
           <miniDrawers.MenuItem
             isDrawerOpen={isDrawerOpen}

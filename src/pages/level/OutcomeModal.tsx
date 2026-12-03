@@ -9,8 +9,9 @@ import LevelModal from "./LevelModal"
 import type { LevelResultFailure } from "../../phaser"
 import { PLACEHOLDER_HINT } from "./HintModal"
 import type { TilemapGroup } from "../../phaser/tilemaps"
-import { getLevelPath } from "./levelPaths"
+import { getNextLevelPath } from "./levelPaths"
 import { setGameCommands } from "../../app/slices"
+import { useLockedLevelIds } from "../../api/defaultLevels"
 
 // TODO: Replace with the real scoring algorithm.
 const ROUTE_SCORE = { score: 10, maxScore: 10 }
@@ -87,6 +88,7 @@ const OutcomeModal: FC<OutcomeModalProps> = ({ level }) => {
   const dispatch = useAppDispatch()
   const { levelResult, setLevelResult } = usePhaserGameContext()
   const [hintShown, setHintShown] = useState(false)
+  const lockedIds = useLockedLevelIds(level.tilemapGroup)
 
   // Hide the hint again for each new result.
   useEffect(() => setHintShown(false), [levelResult])
@@ -95,7 +97,12 @@ const OutcomeModal: FC<OutcomeModalProps> = ({ level }) => {
   const close = () => setLevelResult?.(undefined)
 
   if (levelResult.success) {
-    const nextPath = getLevelPath(level.id + 1, level.tilemapGroup)
+    // If the locks are unknown, the next level's own gate checks them.
+    const nextPath = getNextLevelPath(
+      level.id,
+      level.tilemapGroup,
+      lockedIds ?? [],
+    )
     const score = ROUTE_SCORE.score + ALGORITHM_SCORE.score
     const maxScore = ROUTE_SCORE.maxScore + ALGORITHM_SCORE.maxScore
 
