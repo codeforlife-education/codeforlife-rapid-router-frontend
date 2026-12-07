@@ -1,3 +1,10 @@
+## [1.11.1](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.11.0...v1.11.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* Upgrade packages ([c8016ea](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/commit/c8016eaa726dca1d7ba4c236ac898cada7b994f5))
+
 # [1.11.0](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.10.3...v1.11.0) (2026-12-01)
 
 
