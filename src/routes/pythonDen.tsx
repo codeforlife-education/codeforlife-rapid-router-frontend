@@ -7,6 +7,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 1,
+    modelSolution: [5],
     mode: "blocklyAndPython",
     name: "Here's Python",
     description:
@@ -17,6 +18,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 2,
+    modelSolution: [10],
     mode: "blocklyAndPython",
     name: "Matching Blockly",
     description:
@@ -27,6 +29,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 3,
+    modelSolution: [11],
     mode: "blocklyAndPython",
     name: "Don't forget to find the shortest route",
     description:
@@ -37,6 +40,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 4,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Where did the blocks go?",
     description:
@@ -47,6 +51,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 5,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Tree snake",
     description:
@@ -57,6 +62,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 6,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Which way to turn? This way or that way?",
     description:
@@ -67,6 +73,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 7,
+    modelSolution: [7],
     mode: "blockly",
     name: "In a while, crocodile!",
     description:
@@ -85,6 +92,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 8,
+    modelSolution: [8],
     mode: "blocklyAndPython",
     name: "Wiggle while you work",
     description:
@@ -104,6 +112,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 9,
+    modelSolution: [11],
     mode: "blocklyAndPython",
     name: "This way, that way, forwards...",
     description:
@@ -124,6 +133,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 10,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Four leaf clover",
     description:
@@ -134,6 +144,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 11,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Pond life",
     description:
@@ -144,6 +155,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 12,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Farmyard overdrive",
     description:
@@ -154,6 +166,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 13,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Snnnaaaake reflection",
     description:
@@ -164,6 +177,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 14,
+    modelSolution: [10],
     mode: "blocklyAndPython",
     name: "Too many cows",
     description: "This is a nice long straight road, but there are cows about!",
@@ -184,6 +198,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 15,
+    modelSolution: [11, 12],
     mode: "blocklyAndPython",
     name: "Stepping it up",
     description: "There are some bends in this road. Be careful!",
@@ -205,6 +220,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 16,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Cows on the stairs",
     description:
@@ -215,6 +231,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 17,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Try stepping in Python!",
     description: "Keep going, you're getting the hang of the Python code.",
@@ -224,6 +241,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 18,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "A long and winding road",
     description: "Oh dear, you might get a bit dizzy!",
@@ -233,6 +251,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 19,
+    modelSolution: [11],
     mode: "blocklyAndPython",
     name: "Try this level... or else!",
     description:
@@ -255,6 +274,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 20,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Now try one in Python!",
     description: "Use if..else in Python for this level",
@@ -264,6 +284,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 21,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "What if there are multiple houses?",
     description:
@@ -280,6 +301,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 22,
+    modelSolution: [12],
     mode: "blocklyAndPython",
     name: "Count and check",
     description: "There are lots of turns here, don't get distracted.",
@@ -301,6 +323,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 23,
+    modelSolution: [12],
     mode: "blocklyAndPython",
     name: "Another twisty trip",
     description: "Don't go the long way around!",
@@ -322,6 +345,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 24,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Give Python a go!",
     description: "Look carefully for the shortest route.",
@@ -337,6 +361,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 25,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Now we've added a traffic light",
     description: "Look carefully for the shortest route.",
@@ -354,6 +379,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 26,
+    modelSolution: [4],
     mode: "blocklyAndPython",
     name: "Looks easy but use repeat until and see what happens?",
     description:
@@ -371,6 +397,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 27,
+    modelSolution: [4],
     mode: "blocklyAndPython",
     name: "Full steam ahead",
     description: "Just keep going until you get there...",
@@ -385,6 +412,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 28,
+    modelSolution: [5],
     mode: "blocklyAndPython",
     name: "Another staircase...",
     description:
@@ -401,6 +429,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 29,
+    modelSolution: [7],
     mode: "blocklyAndPython",
     name: "Four leaf clover",
     description:
@@ -418,6 +447,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 30,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Repeat and watch",
     description:
@@ -428,6 +458,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 31,
+    modelSolution: [7],
     mode: "blocklyAndPython",
     name: "If and bends",
     description:
@@ -446,6 +477,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 32,
+    modelSolution: [7],
     mode: "blocklyAndPython",
     name: "Something isn't right",
     description:
@@ -464,6 +496,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 33,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Looking both ways",
     description: "Can you find the shortest route?",
@@ -473,6 +506,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 34,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "The pond is nice but out of the way",
     description:
@@ -488,6 +522,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 35,
+    modelSolution: [9],
     mode: "blocklyAndPython",
     name: "Find a general solution",
     description:
@@ -507,6 +542,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 36,
+    modelSolution: [11],
     mode: "blocklyAndPython",
     name: "Where did the cows come from?",
     description:
@@ -528,6 +564,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 37,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Watch out for the dead end!",
     description:
@@ -546,6 +583,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 38,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Dead ends!",
     description:
@@ -565,6 +603,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 39,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "What a mess! But can you spot a route?",
     description:
@@ -582,6 +621,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 40,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Put all that hard work to the test",
     description:
@@ -605,6 +645,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 41,
+    modelSolution: [5],
     mode: "blocklyAndPython",
     name: "Repeating yourself in Python looks different",
     description:
@@ -620,6 +661,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 42,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Count and repeat",
     description:
@@ -630,6 +672,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 43,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Count and repeat is easy",
     description:
@@ -640,6 +683,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 44,
+    modelSolution: [5],
     mode: "blocklyAndPython",
     name: "Repeat and watch",
     description:
@@ -655,6 +699,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 45,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Loop the loop",
     description:
@@ -665,6 +710,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 46,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Spiral and add",
     description:
@@ -675,6 +721,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 47,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Spiral and double",
     description:
@@ -685,6 +732,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 48,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Think less",
     description:
@@ -695,6 +743,7 @@ const levels = [
   {
     tilemapGroup: "pythonDen",
     id: 49,
+    disableAlgorithmScore: true,
     mode: "python",
     name: "Spiral challenge!",
     description:

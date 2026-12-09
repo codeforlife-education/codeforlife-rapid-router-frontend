@@ -23,6 +23,8 @@ export type BlocklyWorkspaceRef = {
   interpret: (
     generator?: keyof typeof generators,
   ) => Promise<GameCommand[] | undefined>
+  /** How many blocks the program uses, counted for the algorithm score. */
+  countActiveBlocks: () => number
 }
 
 export type GeneratedCode = {
