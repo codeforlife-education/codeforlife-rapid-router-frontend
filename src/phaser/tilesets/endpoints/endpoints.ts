@@ -1,6 +1,7 @@
 import { flattenNumberValues } from "codeforlife/utils/object"
 
 import * as tilesets from "../tilesets"
+import { type AssetUrls } from "../../assetUrls"
 
 export const IDs = flattenNumberValues(tilesets.IDs.Endpoints)
 export type ID = (typeof IDs)[number]
@@ -11,6 +12,6 @@ export type MakeKwArgs<GID extends ID> = Omit<
 >
 
 export const make = <GID extends ID>(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   kwArgs: MakeKwArgs<GID>,
-) => tilesets.make(importMetaUrl, kwArgs)
+) => tilesets.make(imageUrls, kwArgs)

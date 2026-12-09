@@ -2,6 +2,7 @@ import { flattenNumberValues } from "codeforlife/utils/object"
 
 import * as tilesets from "../tilesets"
 import { TILE_HEIGHT, TILE_WIDTH } from "../../globals"
+import { type AssetUrls } from "../../assetUrls"
 
 export const IDs = flattenNumberValues(tilesets.IDs.Road)
 export type ID = (typeof IDs)[number]
@@ -18,7 +19,7 @@ const make = <
   L extends boolean,
   R extends boolean,
 >(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   {
     properties: {
       canDriveForwards,
@@ -36,7 +37,7 @@ const make = <
     }
   },
 ) =>
-  tilesets.make(importMetaUrl, {
+  tilesets.make(imageUrls, {
     // roads are placed as grid-aligned objects whose rendered size must match a
     // tile slot.
     imagewidth: TILE_WIDTH,
@@ -51,10 +52,10 @@ const make = <
   })
 
 export const makeCrossroads = <GID extends ID>(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   kwArgs: MakeKwArgs<GID>,
 ) =>
-  make(importMetaUrl, {
+  make(imageUrls, {
     properties: {
       canDriveForwards: true,
       canDriveBackwards: true,
@@ -65,10 +66,10 @@ export const makeCrossroads = <GID extends ID>(
   })
 
 export const makeDeadEnd = <GID extends ID>(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   kwArgs: MakeKwArgs<GID>,
 ) =>
-  make(importMetaUrl, {
+  make(imageUrls, {
     properties: {
       canDriveForwards: false,
       canDriveBackwards: true,
@@ -79,10 +80,10 @@ export const makeDeadEnd = <GID extends ID>(
   })
 
 export const makeStraight = <GID extends ID>(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   kwArgs: MakeKwArgs<GID>,
 ) =>
-  make(importMetaUrl, {
+  make(imageUrls, {
     properties: {
       canDriveForwards: true,
       canDriveBackwards: true,
@@ -93,10 +94,10 @@ export const makeStraight = <GID extends ID>(
   })
 
 export const makeTJunction = <GID extends ID>(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   kwArgs: MakeKwArgs<GID>,
 ) =>
-  make(importMetaUrl, {
+  make(imageUrls, {
     properties: {
       canDriveForwards: false,
       canDriveBackwards: true,
@@ -107,10 +108,10 @@ export const makeTJunction = <GID extends ID>(
   })
 
 export const makeTurn = <GID extends ID>(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   kwArgs: MakeKwArgs<GID>,
 ) =>
-  make(importMetaUrl, {
+  make(imageUrls, {
     properties: {
       canDriveForwards: false,
       canDriveBackwards: false,
@@ -121,7 +122,7 @@ export const makeTurn = <GID extends ID>(
   })
 
 export const makeAll = <GID extends ID>(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   {
     crossroads,
     deadEnd,
@@ -136,9 +137,9 @@ export const makeAll = <GID extends ID>(
     turn: MakeKwArgs<GID>
   },
 ) => ({
-  crossroads: makeCrossroads(importMetaUrl, crossroads),
-  deadEnd: makeDeadEnd(importMetaUrl, deadEnd),
-  straight: makeStraight(importMetaUrl, straight),
-  tJunction: makeTJunction(importMetaUrl, tJunction),
-  turn: makeTurn(importMetaUrl, turn),
+  crossroads: makeCrossroads(imageUrls, crossroads),
+  deadEnd: makeDeadEnd(imageUrls, deadEnd),
+  straight: makeStraight(imageUrls, straight),
+  tJunction: makeTJunction(imageUrls, tJunction),
+  turn: makeTurn(imageUrls, turn),
 })

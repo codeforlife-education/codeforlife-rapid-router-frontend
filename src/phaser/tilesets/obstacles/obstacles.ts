@@ -1,6 +1,7 @@
 import { flattenNumberValues } from "codeforlife/utils/object"
 
 import * as tilesets from "../tilesets"
+import { type AssetUrls } from "../../assetUrls"
 
 export const IDs = flattenNumberValues(tilesets.IDs.Obstacles)
 export type ID = (typeof IDs)[number]
@@ -26,13 +27,13 @@ export const make = <
   GID extends ID,
   Props extends PropertyValues = PropertyValues<false>,
 >(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   {
     properties: { canDriveThrough = false } = {},
     ...kwArgs
   }: MakeKwArgs<GID, Props>,
 ) =>
-  tilesets.make(importMetaUrl, {
+  tilesets.make(imageUrls, {
     properties: [
       {
         name: "canDriveThrough",

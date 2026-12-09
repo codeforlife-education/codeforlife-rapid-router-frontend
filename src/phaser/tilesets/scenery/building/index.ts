@@ -7,7 +7,14 @@ export { IDs, type ID } from "./building"
 const _IDs = tilesets.IDs.Scenery.Building
 
 const make = <GID extends building.ID>(kwArgs: building.MakeKwArgs<GID>) =>
-  building.make(import.meta.url, kwArgs)
+  building.make(
+    import.meta.glob<string>("./**/*.svg", {
+      eager: true,
+      query: "?url",
+      import: "default",
+    }),
+    kwArgs,
+  )
 
 export const hospital = make({
   image: "./hospital.svg",

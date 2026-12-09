@@ -12,7 +12,15 @@ const make = <
   Props extends obstacles.PropertyValues = obstacles.PropertyValues<false>,
 >(
   kwArgs: obstacles.MakeKwArgs<GID, Props>,
-) => obstacles.make(import.meta.url, kwArgs)
+) =>
+  obstacles.make(
+    import.meta.glob<string>("./**/*.svg", {
+      eager: true,
+      query: "?url",
+      import: "default",
+    }),
+    kwArgs,
+  )
 
 export const cow = make({
   image: "./cow.svg",

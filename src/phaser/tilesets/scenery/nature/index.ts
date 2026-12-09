@@ -7,7 +7,14 @@ export { type ID, IDs } from "./nature"
 const _IDs = tilesets.IDs.Scenery.Nature
 
 const make = <GID extends nature.ID>(kwArgs: nature.MakeKwArgs<GID>) =>
-  nature.make(import.meta.url, kwArgs)
+  nature.make(
+    import.meta.glob<string>("./**/*.svg", {
+      eager: true,
+      query: "?url",
+      import: "default",
+    }),
+    kwArgs,
+  )
 
 export const bush = make({
   image: "./bush.svg",

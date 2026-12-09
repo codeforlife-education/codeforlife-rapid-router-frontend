@@ -9,7 +9,15 @@ export type ID = (typeof IDs)[number]
 
 const make = <GID extends ID>(
   kwArgs: Omit<endpoints.MakeKwArgs<GID>, "imagewidth" | "imageheight">,
-) => endpoints.make(import.meta.url, { tilescale: 0.5, ...kwArgs })
+) =>
+  endpoints.make(
+    import.meta.glob<string>("./**/*.svg", {
+      eager: true,
+      query: "?url",
+      import: "default",
+    }),
+    { tilescale: 0.5, ...kwArgs },
+  )
 
 export const common = {
   blue: make({
