@@ -1,3 +1,10 @@
+# [1.12.0](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.11.1...v1.12.0) (2026-12-09)
+
+
+### Features
+
+* Auth status related features (level access, solve button, etc) ([#118](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/issues/118)) ([7747986](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/commit/7747986663f223d924e20fa77e5b6713a0448adc))
+
 ## [1.11.1](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.11.0...v1.11.1) (2026-12-07)
 
 
