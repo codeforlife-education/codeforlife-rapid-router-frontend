@@ -689,19 +689,24 @@ export function getProgramSnapshot(
   )
 }
 
+// Each solution is bundled as its own chunk, fetched only when needed.
+const SOLUTION_XML_LOADERS = import.meta.glob<string>("./*/level*.xml", {
+  query: "?raw",
+  import: "default",
+})
+
 const SOLUTION_XML_CACHE = new Map<string, Promise<string>>()
 
 /** Lazily loads (and caches) a level's model solution, stored as Blockly XML
  * next to this module (see `blockly/workspaces/<group>`). */
 function getSolutionXml(tilemapGroup: TilemapGroup, levelId: Level["id"]) {
-  const key = `${tilemapGroup}:${levelId}`
-  let xml = SOLUTION_XML_CACHE.get(key)
+  const path = `./${tilemapGroup}/level${levelId}.xml`
+  let xml = SOLUTION_XML_CACHE.get(path)
   if (!xml) {
-    xml = import(
-      /* @vite-ignore */
-      `./${tilemapGroup}/level${levelId}.xml?raw`
-    ).then(module => (module as { default: string }).default)
-    SOLUTION_XML_CACHE.set(key, xml)
+    const load = SOLUTION_XML_LOADERS[path]
+    if (!load) return Promise.reject(new Error(`No solution XML at ${path}.`))
+    xml = load()
+    SOLUTION_XML_CACHE.set(path, xml)
   }
   return xml
 }
