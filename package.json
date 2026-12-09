@@ -24,7 +24,7 @@
     "codemirror": "6.0.2",
     "jsdom": "31.0.1",
     "phaser": "4.1.0",
-    "pyodide": "314.0.7",
+    "pyodide": "314.0.8",
     "react-resizable-panels": "4.11.2"
   },
   "devDependencies": {
@@ -35,7 +35,7 @@
   "resolutions": {
     "lodash": "4.18.1",
     "lodash-es": "4.18.1",
-    "ws": "8.21.3",
+    "ws": "8.23.1",
     "yaml": "2.9.1"
   }
 }
