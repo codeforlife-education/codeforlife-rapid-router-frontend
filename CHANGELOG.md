@@ -1,3 +1,10 @@
+# [1.13.0](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.12.0...v1.13.0) (2026-12-09)
+
+
+### Features
+
+* Scoring algorithm ([#119](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/issues/119)) ([3132f88](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/commit/3132f885e94e73a154e24f6d05c2b638dfe11ee8))
+
 # [1.12.0](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.11.1...v1.12.0) (2026-12-09)
 
 
