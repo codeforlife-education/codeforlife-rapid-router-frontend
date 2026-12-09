@@ -34,6 +34,7 @@ import type { GameCommand } from "../app/slices/game"
 import { type Language } from "./messages"
 import { LevelSimulator } from "../phaser"
 import { type StartBlockType } from "./blocks"
+import { countActiveBlocks } from "./countBlocks"
 import { getTilemap } from "../phaser/tilemaps/load"
 import { importOrthogonal } from "../phaser/tilemaps"
 import { runBlockly } from "./interpreter"
@@ -200,6 +201,8 @@ const BlocklyWorkspace: FC<BlocklyWorkspaceProps> = ({
                     tilemapGroup,
                   ),
             interpret: generator => interpretRef.current(blockly, generator),
+            countActiveBlocks: () =>
+              countActiveBlocks(blockly.workspace, blockly.startBlock),
             setLanguage: (language: Language) => {
               const startBlock = setBlocklyLanguage(
                 language,
@@ -216,6 +219,7 @@ const BlocklyWorkspace: FC<BlocklyWorkspaceProps> = ({
             loadWorkspace: () => Promise.resolve(),
             setLanguage: () => {},
             interpret: () => new Promise(resolve => resolve(undefined)),
+            countActiveBlocks: () => 0,
           },
     [blockly, startBlockType, toolboxContents, levelId, tilemapGroup],
   )

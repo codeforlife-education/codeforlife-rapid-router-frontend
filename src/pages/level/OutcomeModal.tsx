@@ -2,20 +2,18 @@ import { Box, Button, Stack, Typography } from "@mui/material"
 import { type FC, useEffect, useState } from "react"
 import { Link } from "react-router"
 
+import { type ScoredLevel, useRunScore } from "./useRunScore"
 import { useAppDispatch, usePhaserGameContext } from "../../app/hooks"
+import CoinEmptySvg from "../../images/coins/coin_empty_dots.svg"
 import CoinGoldSvg from "../../images/coins/coin_gold.svg"
 import type { Level } from "../../api/level"
 import LevelModal from "./LevelModal"
 import type { LevelResultFailure } from "../../phaser"
+import { PERFORMANCE_MESSAGES } from "./scoring"
 import { PLACEHOLDER_HINT } from "./HintModal"
-import type { TilemapGroup } from "../../phaser/tilemaps"
 import { getNextLevelPath } from "./levelPaths"
 import { setGameCommands } from "../../app/slices"
 import { useLockedLevelIds } from "../../api/defaultLevels"
-
-// TODO: Replace with the real scoring algorithm.
-const ROUTE_SCORE = { score: 10, maxScore: 10 }
-const ALGORITHM_SCORE = { score: 10, maxScore: 10 }
 
 function failureMessage(failure: LevelResultFailure): string {
   switch (failure.reason) {
@@ -66,7 +64,7 @@ const Score: FC<{ label: string; score: number; maxScore: number }> = ({
         <Box
           key={i}
           component="img"
-          src={CoinGoldSvg}
+          src={i < score ? CoinGoldSvg : CoinEmptySvg}
           alt={i < score ? "Coin" : "Missing coin"}
           sx={{ width: { xs: 24, sm: 32 }, height: { xs: 24, sm: 32 } }}
         />
@@ -79,7 +77,7 @@ const Score: FC<{ label: string; score: number; maxScore: number }> = ({
 )
 
 export interface OutcomeModalProps {
-  level: Pick<Level, "id" | "hint"> & { tilemapGroup?: TilemapGroup }
+  level: Pick<Level, "id" | "hint"> & ScoredLevel
 }
 
 /** Tells the player how their run went once it's over: a win, with their
@@ -89,6 +87,7 @@ const OutcomeModal: FC<OutcomeModalProps> = ({ level }) => {
   const { levelResult, setLevelResult } = usePhaserGameContext()
   const [hintShown, setHintShown] = useState(false)
   const lockedIds = useLockedLevelIds(level.tilemapGroup)
+  const score = useRunScore(level, levelResult)
 
   // Hide the hint again for each new result.
   useEffect(() => setHintShown(false), [levelResult])
@@ -97,14 +96,15 @@ const OutcomeModal: FC<OutcomeModalProps> = ({ level }) => {
   const close = () => setLevelResult?.(undefined)
 
   if (levelResult.success) {
+    // Shown once the run has been scored (straight away, in practice).
+    if (!score) return null
+
     // If the locks are unknown, the next level's own gate checks them.
     const nextPath = getNextLevelPath(
       level.id,
       level.tilemapGroup,
       lockedIds ?? [],
     )
-    const score = ROUTE_SCORE.score + ALGORITHM_SCORE.score
-    const maxScore = ROUTE_SCORE.maxScore + ALGORITHM_SCORE.maxScore
 
     return (
       <LevelModal
@@ -112,27 +112,40 @@ const OutcomeModal: FC<OutcomeModalProps> = ({ level }) => {
         onClose={close}
         title="You win!"
         actions={
-          nextPath ? (
-            <Button
-              component={Link}
-              to={nextPath}
-              onClick={() => {
-                close()
-                // Don't carry this level's program over to the next one.
-                dispatch(setGameCommands([]))
-              }}
-            >
-              Next level
-            </Button>
-          ) : (
-            <Button onClick={close}>Close</Button>
-          )
+          <>
+            {score.performance !== "scorePerfect" && (
+              <Button variant="text" onClick={close}>
+                Try again
+              </Button>
+            )}
+            {nextPath ? (
+              <Button
+                component={Link}
+                to={nextPath}
+                onClick={() => {
+                  close()
+                  // Don't carry this level's program over to the next one.
+                  dispatch(setGameCommands([]))
+                }}
+              >
+                Next level
+              </Button>
+            ) : (
+              <Button onClick={close}>Close</Button>
+            )}
+          </>
         }
       >
-        <Score label="Route score:" {...ROUTE_SCORE} />
-        <Score label="Algorithm score:" {...ALGORITHM_SCORE} />
-        <Typography>{`Your total score: ${score}/${maxScore}`}</Typography>
-        <Typography>{"Congratulations! You've aced it."}</Typography>
+        {!level.disableRouteScore && (
+          <Score label="Route score:" {...score.route} />
+        )}
+        {score.algorithm.maxScore !== 0 && (
+          <Score label="Algorithm score:" {...score.algorithm} />
+        )}
+        <Typography>{`Your total score: ${score.total}/${score.maxScore}`}</Typography>
+        {score.performance && (
+          <Typography>{PERFORMANCE_MESSAGES[score.performance]}</Typography>
+        )}
       </LevelModal>
     )
   }

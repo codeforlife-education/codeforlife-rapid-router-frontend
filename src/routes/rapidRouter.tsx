@@ -8,6 +8,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 1,
+    modelSolution: [1],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "Can you help the van get to the house?",
     description:
@@ -18,6 +20,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 2,
+    modelSolution: [3],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "This time the house is further away",
     description:
@@ -28,6 +32,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 3,
+    modelSolution: [2],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "Can you make the van turn right?",
     description:
@@ -38,6 +44,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 4,
+    modelSolution: [5],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "You are getting good at this! Let's try turning left",
     description:
@@ -48,6 +56,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 5,
+    modelSolution: [6],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "Good work! You are ready for something harder",
     description:
@@ -58,6 +68,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 6,
+    modelSolution: [10],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "Well done! Let's use all three blocks",
     description:
@@ -68,6 +80,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 7,
+    modelSolution: [12],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "This road is more complicated",
     description:
@@ -78,6 +92,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 8,
+    modelSolution: [9],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "The warehouse is not always in the same place",
     description:
@@ -88,6 +104,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 9,
+    modelSolution: [13],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "Can you go from right to left?",
     description:
@@ -98,6 +116,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 10,
+    modelSolution: [7],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "Well done! How about another go?",
     description:
@@ -108,6 +128,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 11,
+    modelSolution: [12],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "Snail maze!",
     description:
@@ -118,6 +140,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 12,
+    modelSolution: [17],
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "This road is more complicated",
     description:
@@ -128,6 +152,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 13,
+    modelSolution: [11],
     mode: "blockly",
     name: "Multiple routes",
     description:
@@ -138,6 +163,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 14,
+    modelSolution: [7],
     mode: "blockly",
     name: "Can you spot the shortest route?",
     description:
@@ -148,6 +174,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 15,
+    modelSolution: [13],
     mode: "blockly",
     name: "What if there is more than one delivery?",
     description:
@@ -163,6 +190,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 16,
+    modelSolution: [16],
     mode: "blockly",
     name: "This time there are even more houses",
     description:
@@ -178,6 +206,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 17,
+    modelSolution: [16],
     mode: "blockly",
     name: "House overload!",
     description:
@@ -193,6 +222,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 18,
+    modelSolution: [19],
     mode: "blockly",
     name: "This one is quite a tangle",
     description:
@@ -208,6 +238,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 19,
+    modelSolution: [2],
     mode: "blockly",
     name: "Repeating yourself is boring",
     description:
@@ -225,6 +256,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 20,
+    modelSolution: [3],
     mode: "blockly",
     name: "Use the repeat block to make your sequence shorter and simpler",
     description:
@@ -240,6 +272,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 21,
+    modelSolution: [5],
     mode: "blockly",
     name: "Four leaf clover",
     description:
@@ -255,6 +288,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 22,
+    modelSolution: [19],
     mode: "blockly",
     name: "Now things are getting quite long and complicated",
     description:
@@ -270,6 +304,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 23,
+    modelSolution: [9],
     mode: "blockly",
     name: "Sssssssssnake!",
     description:
@@ -285,6 +320,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 24,
+    modelSolution: [12],
     mode: "blockly",
     name: "The road is very long and very bendy",
     description:
@@ -300,6 +336,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 25,
+    modelSolution: [6],
     mode: "blockly",
     name: "Waterfall level",
     description:
@@ -315,6 +352,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 26,
+    modelSolution: [5],
     mode: "blockly",
     name: "Winter wonderland!",
     description:
@@ -330,6 +368,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 27,
+    modelSolution: [13],
     mode: "blockly",
     name: "Farmyard",
     description:
@@ -345,6 +384,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 28,
+    modelSolution: [19],
     mode: "blockly",
     name: "The big city",
     description:
@@ -360,6 +400,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 29,
+    modelSolution: [3],
     mode: "blockly",
     name: "No need for numbers",
     description:
@@ -378,6 +419,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 30,
+    modelSolution: [4],
     mode: "blockly",
     name: "Can you do that again?",
     description:
@@ -394,6 +436,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 31,
+    modelSolution: [6],
     mode: "blockly",
     name: "Practice makes perfect",
     description: "Have another go to make sure you have got the hang of it.",
@@ -409,6 +452,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 32,
+    modelSolution: [5],
     mode: "blockly",
     name: "Uh oh, it's until fever!",
     description:
@@ -425,6 +469,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 33,
+    modelSolution: [5],
     mode: "blockly",
     name: "Now it's time to try the if block",
     description:
@@ -445,6 +490,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 34,
+    modelSolution: [6],
     mode: "blockly",
     name: "If and bends",
     description:
@@ -463,6 +509,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 35,
+    modelSolution: [8],
     mode: "blockly",
     name: "Let's put it all together!",
     description:
@@ -481,6 +528,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 36,
+    modelSolution: [8],
     mode: "blockly",
     name: "What else? If-else, that's what!",
     description:
@@ -499,6 +547,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 37,
+    modelSolution: [8],
     mode: "blockly",
     name: "A bit longer",
     description:
@@ -517,6 +566,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 38,
+    modelSolution: [10],
     mode: "blockly",
     name: "Where did the cows come from?",
     description:
@@ -537,6 +587,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 39,
+    modelSolution: [10],
+    disableRouteScore: true,
     mode: "blockly",
     name: "Dead ends!",
     description:
@@ -560,6 +612,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 40,
+    modelSolution: [6],
     mode: "blockly",
     name: "Adjust your previous solution",
     description:
@@ -581,6 +634,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 41,
+    modelSolution: [8],
     mode: "blockly",
     name: "Decision time",
     description:
@@ -602,6 +656,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 42,
+    modelSolution: [4],
     mode: "blockly",
     name: "What do you think this time?",
     description:
@@ -623,6 +678,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 43,
+    modelSolution: [9],
     mode: "blockly",
     name: "Good work! What else can you do?",
     description:
@@ -644,6 +700,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 44,
+    modelSolution: [6],
     mode: "blockly",
     name: "Oh no! Traffic lights!",
     description:
@@ -665,6 +722,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 45,
+    modelSolution: [6],
     mode: "blockly",
     name: "Green for go, red for wait",
     description:
@@ -684,6 +742,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 46,
+    modelSolution: [8],
     mode: "blockly",
     name: "Well done - you've made it really far!",
     description:
@@ -704,6 +763,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 47,
+    modelSolution: [8],
     mode: "blockly",
     name: "What a mess! But can you spot a route?",
     description:
@@ -725,6 +785,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 48,
+    modelSolution: [14],
     mode: "blockly",
     name: "Put all that hard work to the test",
     description:
@@ -749,6 +810,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 49,
+    modelSolution: [10],
     mode: "blockly",
     name: "Amazing! Have another go!",
     description:
@@ -772,6 +834,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 50,
+    modelSolution: [11],
     mode: "blockly",
     name: "Light maze",
     description:
@@ -795,6 +858,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 51,
+    disableAlgorithmScore: true,
     mode: "blockly",
     name: "Back to basics with a twist",
     description:
@@ -809,6 +873,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 52,
+    modelSolution: [6],
+    disableRouteScore: true,
     mode: "blockly",
     name: "A bit more tricky",
     description:
@@ -823,6 +889,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 53,
+    modelSolution: [9],
     mode: "blockly",
     name: "Choose your blocks wisely",
     description:
@@ -838,6 +905,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 54,
+    modelSolution: [5],
+    disableRouteScore: true,
     mode: "blockly",
     name: "Round and round",
     description:
@@ -852,6 +921,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 55,
+    modelSolution: [6],
     mode: "blockly",
     name: "Wonky fish!",
     description:
@@ -869,6 +939,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 56,
+    modelSolution: [8],
     mode: "blockly",
     name: "Concrete wasteland",
     description:
@@ -887,6 +958,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 57,
+    modelSolution: [9],
     mode: "blockly",
     name: "This is not... the same",
     description:
@@ -906,6 +978,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 58,
+    modelSolution: [11],
     mode: "blockly",
     name: "Snow snake",
     description:
@@ -924,6 +997,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 59,
+    modelSolution: [5],
+    disableRouteScore: true,
     mode: "blockly",
     name: "Tricky turnaround",
     description: "Use your blocks carefully not forgetting the turnaround.",
@@ -938,6 +1013,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 60,
+    modelSolution: [5],
+    disableRouteScore: true,
     mode: "blockly",
     name: "Right around the block",
     description: "Can you find your way around this puzzle?",
@@ -952,6 +1029,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 61,
+    modelSolution: [9],
     mode: "blockly",
     name: "Can you create the 'Wiggle' procedure?",
     description:
@@ -969,6 +1047,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 62,
+    modelSolution: [15],
     mode: "blockly",
     name: "Lots of traffic lights!",
     description:
@@ -989,6 +1068,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 63,
+    modelSolution: [14],
     mode: "blockly",
     name: "Wiggle wiggle",
     description:
@@ -1005,6 +1085,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 64,
+    modelSolution: [20],
     mode: "blockly",
     name: "Muddy patterns with Phil",
     description:
@@ -1022,6 +1103,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 65,
+    modelSolution: [27],
     mode: "blockly",
     name: "Complicated roads",
     description:
@@ -1039,6 +1121,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 66,
+    modelSolution: [14],
     mode: "blockly",
     name: "Dee's snowy walk",
     description: "Did you know procedures can call other procedures?",
@@ -1055,6 +1138,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 67,
+    modelSolution: [18, 19],
     mode: "blockly",
     name: "Crazy farm",
     description: "This one will really test what you have learnt.",
@@ -1071,6 +1155,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 68,
+    modelSolution: [5],
+    disableRouteScore: true,
     maxFuel: 9,
     mode: "blockly",
     name: "T - time",
@@ -1088,6 +1174,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 69,
+    modelSolution: [6],
+    disableRouteScore: true,
     maxFuel: 16,
     mode: "blockly",
     name: "Duck pond dodge",
@@ -1107,6 +1195,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 70,
+    modelSolution: [5],
+    disableRouteScore: true,
     maxFuel: 14,
     mode: "blockly",
     name: "Winter wonderland",
@@ -1124,6 +1214,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 71,
+    modelSolution: [7],
     mode: "blockly",
     name: "Frozen challenge",
     description: "Can you find the shortest route?",
@@ -1141,6 +1232,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 72,
+    modelSolution: [6],
     maxFuel: 14,
     mode: "blockly",
     name: "Can Wes find his lunch?",
@@ -1159,6 +1251,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 73,
+    modelSolution: [10],
     mode: "blockly",
     name: "Traffic light freeze up!",
     description: "Can you find the shortest algorithm?",
@@ -1180,6 +1273,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 74,
+    modelSolution: [14],
+    disableRouteScore: true,
     mode: "blockly",
     name: "Pandemonium",
     description: "Can you find the shortest route?",
@@ -1197,6 +1292,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 75,
+    modelSolution: [9],
     mode: "blockly",
     name: "Kirsty's maze time",
     description: "Can you find the shortest route?",
@@ -1215,6 +1311,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 76,
+    modelSolution: [9],
+    disableRouteScore: true,
     mode: "blockly",
     name: "Cannot turn left!",
     description: "Can you find the shortest route?",
@@ -1233,6 +1331,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 77,
+    modelSolution: [9],
+    disableRouteScore: true,
     mode: "blockly",
     name: "G force",
     description: "Can you get the van to the house?",
@@ -1250,6 +1350,8 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 78,
+    modelSolution: [12],
+    disableRouteScore: true,
     maxFuel: 99,
     mode: "blockly",
     name: "Wandering Phil",
@@ -1271,6 +1373,7 @@ const levels = [
   {
     tilemapGroup: "rapidRouter",
     id: 79,
+    modelSolution: [16],
     mode: "blockly",
     name: "Muddy mayhem",
     description: "Can you find the shortest route?",

@@ -6,6 +6,7 @@ import {
   type Timing,
 } from "./layers/objectGroup/objects/obstacles/trafficLight"
 import {
+  DIRECTION_ORDER,
   type Direction,
   turnAround,
   turnLeft,
@@ -166,7 +167,7 @@ export const FUEL_COST: Record<GameCommand, number> = {
 }
 
 /** The commands that move the character off its current tile. */
-const MOVING_COMMANDS: readonly GameCommand[] = [
+export const MOVING_COMMANDS: readonly GameCommand[] = [
   "move_forwards",
   "turn_left",
   "turn_right",
@@ -234,6 +235,8 @@ export default class LevelSimulator {
   private readonly navigator: ReturnType<typeof createRoadNavigator<Tile>>
   private tile: Tile
   private heading: Direction
+  /** The tile the character starts on (its back half: the CFC's road tile). */
+  private readonly startTile: Tile
   /** Every tile the character's front half has been on. */
   private readonly visitedTiles: Tile[]
   readonly destinations: Destination[]
@@ -271,6 +274,7 @@ export default class LevelSimulator {
     if (!start) throw new Error("Level has no CFC start endpoint")
     const { tile, variant } = readObjectTile(start.properties)
     this.tile = tile
+    this.startTile = tile
     this.heading = variant
 
     this.visitedTiles = [this.aheadTile()]
@@ -490,6 +494,64 @@ export default class LevelSimulator {
     return this.destinations.every(d => d.delivered)
       ? { success: true }
       : { success: false, reason: "undelivered_destinations" }
+  }
+
+  /**
+   * The number of tiles (including the start) on the shortest route from the
+   * CFC through every destination, trying each order of destinations - which
+   * the route score is based on. Undefined if a destination can't be reached.
+   */
+  shortestRouteLength(): number | undefined {
+    const key = ({ row, col }: Tile) => `${row},${col}`
+
+    // The fewest moves between two road tiles (breadth-first search).
+    const distance = (from: Tile, to: Tile): number | undefined => {
+      const seen = new Set([key(from)])
+      let frontier = [from]
+      for (let moves = 0; frontier.length; moves++) {
+        const next: Tile[] = []
+        for (const tile of frontier) {
+          if (this.tileEquals(tile, to)) return moves
+          for (const direction of DIRECTION_ORDER) {
+            if (!this.navigator.roadConnects(tile, direction)) continue
+            const neighbour = this.navigator.moveFromTile(tile, direction)
+            if (seen.has(key(neighbour))) continue
+            seen.add(key(neighbour))
+            next.push(neighbour)
+          }
+        }
+        frontier = next
+      }
+      return undefined
+    }
+
+    // Every order the destinations could be visited in.
+    const permutations = (tiles: Tile[]): Tile[][] =>
+      tiles.length <= 1
+        ? [tiles]
+        : tiles.flatMap((tile, i) =>
+            permutations([...tiles.slice(0, i), ...tiles.slice(i + 1)]).map(
+              rest => [tile, ...rest],
+            ),
+          )
+
+    let shortest: number | undefined
+    for (const order of permutations(this.destinations.map(d => d.tile))) {
+      let moves = 0
+      let from = this.startTile
+      for (const to of order) {
+        const leg = distance(from, to)
+        if (leg === undefined) {
+          moves = Infinity
+          break
+        }
+        moves += leg
+        from = to
+      }
+      if (moves !== Infinity && (shortest === undefined || moves < shortest))
+        shortest = moves
+    }
+    return shortest === undefined ? undefined : shortest + 1
   }
 
   /** Describes why the run stopped early, with the details needed to explain it. */

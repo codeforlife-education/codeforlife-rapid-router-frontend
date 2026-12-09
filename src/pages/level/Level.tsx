@@ -50,6 +50,7 @@ import {
 } from "./levelPaths"
 import { getMaxInstances, getToolboxContents } from "../../blockly/workspaces"
 import { CHARACTER_COMMANDS } from "../../app/character"
+import type { LevelScoring } from "./scoring"
 import type { WriteableEditorRef } from "../../codeMirror/editors"
 import { paths } from "../../routes"
 import { useLockedLevelIds } from "../../api/defaultLevels"
@@ -183,7 +184,8 @@ const Custom: FC<CustomProps> = () =>
 type ResolvedProps = Pick<LevelModel, "name" | "description" | "hint"> & {
   maxFuel?: number
   video?: string
-} & (
+} & LevelScoring &
+  (
     | (BlocklyProps & { mode: "blockly" })
     | (WritePythonProps & { mode: "python" })
     | (BlocklyProps & ReadPythonProps & { mode: "blocklyAndPython" })
