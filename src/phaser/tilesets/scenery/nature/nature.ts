@@ -2,6 +2,7 @@ import { flattenNumberValues } from "codeforlife/utils/object"
 
 import * as scenery from "../scenery"
 import * as tilesets from "../../tilesets"
+import { type AssetUrls } from "../../../assetUrls"
 
 export const IDs = flattenNumberValues(tilesets.IDs.Scenery.Nature)
 export type ID = (typeof IDs)[number]
@@ -9,6 +10,6 @@ export type ID = (typeof IDs)[number]
 export type MakeKwArgs<GID extends ID> = scenery.MakeKwArgs<GID>
 
 export const make = <GID extends ID>(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   kwArgs: MakeKwArgs<GID>,
-) => scenery.make(importMetaUrl, kwArgs)
+) => scenery.make(imageUrls, kwArgs)

@@ -62,6 +62,11 @@ export default ({ isSsrBuild }: ViteConfigEnv) => {
       // Emit bundled assets (JS, CSS, images, workers) under the SPA's static
       // prefix so App Engine's dispatch rules route them to this service.
       assetsDir: `${STATIC_DIR}/assets`,
+      // Never inline SVGs as data URLs: Phaser loads them by URL, and the
+      // tileset loader expects URLs ending in ".svg" (see BasePreloader).
+      // Other small assets are inlined as usual (undefined = Vite's default).
+      assetsInlineLimit: filePath =>
+        filePath.endsWith(".svg") ? false : undefined,
       // Phaser is a massive game engine. Even when heavily minified, the core
       // engine often hovers around or above 500 KB (default) so setting to 1000
       // tells Vite, "I know this file is huge, don't warn me about it."

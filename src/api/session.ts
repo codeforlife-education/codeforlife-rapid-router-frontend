@@ -5,7 +5,10 @@ export type SessionUser =
   | { id: number; type: "teacher"; is_admin: boolean }
   | { id: number; type: "student" | "indy" }
 
-export type RetrieveSessionResult = { user: SessionUser | null }
+export type RetrieveSessionResult = {
+  user: SessionUser | null
+  screentime_warning_timeout: number | null
+}
 export type RetrieveSessionArg = void
 
 const sessionApi = api.injectEndpoints({

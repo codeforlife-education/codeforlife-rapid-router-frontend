@@ -1,7 +1,15 @@
 import { type DeepStringsOf, createIdRegistry } from "codeforlife/utils/object"
 
+import { getAssetUrl } from "../assetUrls"
+
+const URLS = import.meta.glob<string>("./**/*.svg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+})
+
 const url = <const K extends string, const V>(k: K, v: V) =>
-  ({ [import.meta.resolve(`./${k}`)]: v }) as Record<K, V>
+  ({ [getAssetUrl(URLS, `./${k}`)]: v }) as Record<K, V>
 
 // Create top-level object factories for constructing image paths.
 const background = <const K extends string, const V>(k: K, v: V) =>

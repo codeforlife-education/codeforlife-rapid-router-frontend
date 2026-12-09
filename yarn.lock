@@ -2167,10 +2167,10 @@ clsx@^2.1.1:
   resolved "https://registry.yarnpkg.com/clsx/-/clsx-2.1.1.tgz#eed397c9fd8bd882bfb18deab7102049a2f32999"
   integrity sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==
 
-codeforlife@2.16.1:
-  version "2.16.1"
-  resolved "https://registry.yarnpkg.com/codeforlife/-/codeforlife-2.16.1.tgz#5bca61bd6916ec74b32a8f3b8a58bafd433aea81"
-  integrity sha512-Ix+hUj1jBYa1Bnq2vW6NZm0/cbeihAlTH0ILYxVZ9pRxifjwIPGkXr51YsdNp31LHr0ioUKp7FYX4e7XnxU9AA==
+codeforlife@2.17.0:
+  version "2.17.0"
+  resolved "https://registry.yarnpkg.com/codeforlife/-/codeforlife-2.17.0.tgz#fea8692d67b075c20ce6eced993f3890f37d6ac1"
+  integrity sha512-MgPQkXH+WZHWsXCFo4iBQ4v2o6wAYpKQpjH+Hp6DQn/grlkNeFHxIh4ut864pt0I9e4pTjgATldLwETeY9SiGA==
   dependencies:
     "@emotion/cache" "11.14.0"
     "@emotion/react" "11.14.0"

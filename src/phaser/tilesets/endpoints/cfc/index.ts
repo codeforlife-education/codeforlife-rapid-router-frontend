@@ -8,7 +8,14 @@ export const IDs = flattenNumberValues(_IDs)
 export type ID = (typeof IDs)[number]
 
 const make = <GID extends ID>(kwArgs: endpoints.MakeKwArgs<GID>) =>
-  endpoints.make(import.meta.url, kwArgs)
+  endpoints.make(
+    import.meta.glob<string>("./**/*.svg", {
+      eager: true,
+      query: "?url",
+      import: "default",
+    }),
+    kwArgs,
+  )
 
 export const barn = {
   black: make({

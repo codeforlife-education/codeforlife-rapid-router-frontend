@@ -4,6 +4,7 @@ import type {
   TiledTileset as _Tileset,
 } from "tiled-types"
 
+import { type AssetUrls, getAssetUrl } from "../assetUrls"
 import { TILE_HEIGHT, TILE_WIDTH } from "../globals"
 
 // Create top-level object factories for constructing tile IDs.
@@ -124,7 +125,7 @@ export const make = <
   GID extends ID,
   Props extends Property[] | undefined = undefined,
 >(
-  importMetaUrl: string,
+  imageUrls: AssetUrls,
   {
     firstgid,
     image,
@@ -146,7 +147,7 @@ export const make = <
     ...kwArgs
   }: MakeKwArgs<GID, Props>,
 ): Tileset<GID, Props> => {
-  image = new URL(image, importMetaUrl).href
+  image = getAssetUrl(imageUrls, image)
 
   const tileset: Tileset<GID, Props> = {
     firstgid,
