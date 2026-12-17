@@ -20,7 +20,9 @@ const HintModal: FC<HintModalProps> = ({ open, onClose, level }) => (
     title="Hint"
     actions={<Button onClick={onClose}>Close</Button>}
   >
-    <Typography>{level.hint || PLACEHOLDER_HINT}</Typography>
+    <Typography sx={{ whiteSpace: "pre-line" }}>
+      {level.hint || PLACEHOLDER_HINT}
+    </Typography>
   </LevelModal>
 )
 

@@ -1,18 +1,10 @@
-import {
-  type ListArg,
-  type ListResult,
-  type Model,
-  type RetrieveArg,
-  type RetrieveResult,
-  buildUrl,
-  modelUrls,
-  tagData,
-} from "codeforlife/utils/api"
+import { type Model, buildUrl, modelUrls } from "codeforlife/utils/api"
 
 import type { BlockToolboxEntry } from "../blockly/blocks"
 import type { ExportedOrthogonalTilemap } from "../phaser/tilemaps"
 import api from "."
 
+/** A level, as the play page and its components see it. */
 export type Level = Model<
   number,
   {
@@ -25,45 +17,104 @@ export type Level = Model<
   }
 >
 
-const levelUrls = modelUrls("levels/", "levels/<id>/")
+export type CustomLevel = Level & {
+  subtitle: string
+  max_fuel: number
+  /** Whether the logged-in user owns it (and so can change it). */
+  owned: boolean
+  needs_approval: boolean
+}
 
-export type RetrieveLevelResult = RetrieveResult<
-  Level,
+/** A custom level, as listed in the level editor's Load dialog. */
+export type CustomLevelSummary = Pick<
+  CustomLevel,
+  "id" | "name" | "needs_approval"
+> & {
+  owner: string
+}
+
+const customLevelUrls = modelUrls("custom-levels/", "custom-levels/<id>/")
+
+export type RetrieveCustomLevelResult = CustomLevel
+export type RetrieveCustomLevelArg = CustomLevel["id"]
+
+export type ListCustomLevelsResult = { levels: CustomLevelSummary[] }
+/** The user's own levels, or the levels shared with them. */
+export type ListCustomLevelsArg = { scope: "owned" | "shared" }
+
+/** What the editor saves: the API works out the rest. */
+export type SaveCustomLevelData = Pick<
+  CustomLevel,
   | "name"
+  | "subtitle"
   | "description"
   | "hint"
   | "mode"
   | "blockly_toolbox_block_types"
+  | "max_fuel"
   | "tilemap"
 >
-export type RetrieveLevelArg = RetrieveArg<Level>
+export type CreateCustomLevelArg = SaveCustomLevelData
+export type CreateCustomLevelResult = Pick<CustomLevel, "id">
+export type UpdateCustomLevelArg = Pick<CustomLevel, "id"> & SaveCustomLevelData
+export type UpdateCustomLevelResult = Pick<CustomLevel, "id">
+export type DestroyCustomLevelArg = CustomLevel["id"]
+export type DestroyCustomLevelResult = null
 
-export type ListLevelsResult = ListResult<Level, "name">
-export type ListLevelsArg = ListArg
+const detailUrl = (id: CustomLevel["id"]) =>
+  buildUrl(customLevelUrls.detail, { url: { id } })
 
 const levelApi = api.injectEndpoints({
   endpoints: build => ({
-    retrieveLevel: build.query<RetrieveLevelResult, RetrieveLevelArg>({
-      query: id => ({
-        url: buildUrl(levelUrls.detail, { url: { id } }),
-        method: "GET",
-      }),
-      providesTags: tagData("Level"),
+    retrieveCustomLevel: build.query<
+      RetrieveCustomLevelResult,
+      RetrieveCustomLevelArg
+    >({
+      query: id => ({ url: detailUrl(id), method: "GET" }),
+      providesTags: (_result, _error, id) => [{ type: "Level", id }],
     }),
-    listLevels: build.query<ListLevelsResult, ListLevelsArg>({
+    listCustomLevels: build.query<ListCustomLevelsResult, ListCustomLevelsArg>({
       query: search => ({
-        url: buildUrl(levelUrls.list, { search }),
+        url: buildUrl(customLevelUrls.list, { search }),
         method: "GET",
       }),
-      providesTags: tagData("Level", { includeListTag: true }),
+      providesTags: [{ type: "Level", id: "LIST" }],
+    }),
+    createCustomLevel: build.mutation<
+      CreateCustomLevelResult,
+      CreateCustomLevelArg
+    >({
+      query: body => ({ url: customLevelUrls.list, method: "POST", body }),
+      invalidatesTags: [{ type: "Level", id: "LIST" }],
+    }),
+    updateCustomLevel: build.mutation<
+      UpdateCustomLevelResult,
+      UpdateCustomLevelArg
+    >({
+      query: ({ id, ...body }) => ({ url: detailUrl(id), method: "PUT", body }),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: "Level", id },
+        { type: "Level", id: "LIST" },
+      ],
+    }),
+    destroyCustomLevel: build.mutation<
+      DestroyCustomLevelResult,
+      DestroyCustomLevelArg
+    >({
+      query: id => ({ url: detailUrl(id), method: "DELETE" }),
+      invalidatesTags: (_result, _error, id) => [
+        { type: "Level", id },
+        { type: "Level", id: "LIST" },
+      ],
     }),
   }),
 })
 
 export default levelApi
 export const {
-  useRetrieveLevelQuery,
-  useLazyRetrieveLevelQuery,
-  useListLevelsQuery,
-  useLazyListLevelsQuery,
+  useRetrieveCustomLevelQuery,
+  useListCustomLevelsQuery,
+  useCreateCustomLevelMutation,
+  useUpdateCustomLevelMutation,
+  useDestroyCustomLevelMutation,
 } = levelApi
