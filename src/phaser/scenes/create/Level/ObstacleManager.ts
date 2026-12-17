@@ -157,8 +157,7 @@ export default class extends BaseRoadObjectManager<
   /**
    * Checks if an obstacle can be placed on the given tile: it must have no
    * endpoint or obstacle on it already, and be a road tile - except for an
-   * animal, which can also stand on the grass (as in legacy, where it's only
-   * scenery: the character never reaches it).
+   * animal, which can also stand on the grass.
    */
   protected canPlace(
     tile: Phaser.Types.Tilemaps.Tile,
