@@ -59,6 +59,9 @@ export default class ObstacleManager {
   private readonly animals = new Map<string, AnimalSprite>()
   /** The tiles scared-off animals have gone to this run, so no two share. */
   private readonly claimedTileKeys = new Set<string>()
+  /** The tiles of animals standing on the grass, which scared-off animals
+   * mustn't walk onto. */
+  private readonly grassAnimalTileKeys = new Set<string>()
 
   constructor(level: Level) {
     this.level = level
@@ -66,15 +69,18 @@ export default class ObstacleManager {
     // Phaser copies each Tiled object's custom properties onto its sprite's
     // data, so the sprites can be matched up with the simulator's obstacles.
     for (const image of level.layers["ObjectGroup.OBSTACLES"]) {
-      const key = tileKey({
-        row: image.getData("tileRow") as number,
-        col: image.getData("tileCol") as number,
-      })
+      const row = image.getData("tileRow") as number
+      const col = image.getData("tileCol") as number
+      const key = tileKey({ row, col })
       if (TRAFFIC_LIGHT_NAMES.includes(image.name)) {
         const variant = image.getData("variant") as string
         this.trafficLights.set(`${key},${variant}`, image)
         // Traffic lights stand over the road, so the character drives under them.
         image.setDepth(level.characterSprite.depth + 1)
+      } else if (!level.layers["Tile.ROAD"].getTileAt(col, row)) {
+        // An animal on the grass is only scenery (the simulator ignores it),
+        // so its sprite never moves.
+        this.grassAnimalTileKeys.add(key)
       } else {
         // Pivot the animal around its center (staying exactly where it is),
         // so it can turn and walk off naturally.
@@ -206,7 +212,8 @@ export default class ObstacleManager {
         if (rings === 0 || rings > ANIMAL_EXIT_SEARCH_RADIUS) continue
 
         const key = tileKey({ row, col })
-        if (this.claimedTileKeys.has(key)) continue
+        if (this.claimedTileKeys.has(key) || this.grassAnimalTileKeys.has(key))
+          continue
         if (layers["Tile.ROAD"].getTileAt(col, row)) continue
 
         const world = tilemap.tileToWorldXY(col, row)!
