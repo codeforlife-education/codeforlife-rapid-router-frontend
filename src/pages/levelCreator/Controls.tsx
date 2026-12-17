@@ -1,41 +1,58 @@
-import { type FC, useEffect, useState } from "react"
+import { type FC, useEffect, useRef, useState } from "react"
 import { Divider } from "@mui/material"
 import type Phaser from "phaser"
 
 import * as items from "./items"
-import CharacterModal, { type Character } from "./CharacterModal"
-import CodeModal, { type Code } from "./CodeModal"
-import DescriptionModal, { type Description } from "./DescriptionModal"
-import { ALL_DELETABLE_BLOCKS } from "../../blockly/blocks"
+import {
+  DEFAULT_SETTINGS,
+  type EditorSettings,
+  fromCustomLevel,
+} from "./levelData"
+import CharacterModal from "./CharacterModal"
+import CodeModal from "./CodeModal"
+import type { CustomLevel } from "../../api/level"
+import DescriptionModal from "./DescriptionModal"
 import { MiniDrawer } from "../../components/miniDrawers"
 import { ZoomControls } from "../../phaser"
 import { usePhaserGameContext } from "../../app/hooks"
+import { useRetrieveSessionQuery } from "../../api/session"
 
-const Controls: FC = () => {
+export interface ControlsProps {
+  /** The level to edit, if one was loaded. Remount to load another. */
+  level?: CustomLevel
+  /** Tells the user the level was saved. */
+  onSaved: (message: string) => void
+}
+
+const Controls: FC<ControlsProps> = ({ level, onSaved }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const {
     ref: { current: phaserGame },
     activeSceneKeys,
   } = usePhaserGameContext()
+  // Independent learners can't share levels, so they don't get the button.
+  const { data: session } = useRetrieveSessionQuery()
+  const canShare = session?.user?.type !== "indy"
 
   // States for the modals and their content.
-  const [code, setCode] = useState<Code>({
-    language: "Blockly",
-    maxMoves: 50,
-    blocks: ALL_DELETABLE_BLOCKS.reduce(
-      (blocks, { type }) => ({
-        ...blocks,
-        [type]: { count: "infinite", enabled: true },
-      }),
-      {} as Code["blocks"],
-    ),
-  })
-  const [description, setDescription] = useState<Description>({
-    subtitle: "",
-    description: "",
-    hint: "",
-  })
-  const [character, setCharacter] = useState<Character>("van")
+  const [initialSettings] = useState<EditorSettings>(() =>
+    level ? fromCustomLevel(level) : DEFAULT_SETTINGS,
+  )
+  const [code, setCode] = useState(initialSettings.code)
+  const [description, setDescription] = useState(initialSettings.description)
+  const [character, setCharacter] = useState(initialSettings.character)
+
+  // Draw the loaded level's map, once the editor's scene is running. Setting
+  // it restarts the scene with it. Only once: the level is fetched again after
+  // each save, but the map on screen is already the latest.
+  const isLevelSceneActive = activeSceneKeys.includes("Create.LEVEL")
+  const drawnLevelIdRef = useRef<CustomLevel["id"]>(undefined)
+  useEffect(() => {
+    if (!level || !phaserGame || !isLevelSceneActive) return
+    if (drawnLevelIdRef.current === level.id) return
+    drawnLevelIdRef.current = level.id
+    phaserGame.setVariable("exportedLevel", level.tilemap)
+  }, [level, phaserGame, isLevelSceneActive])
   // The currently active modal, if any.
   const [activeModal, setActiveModal] = useState<
     "code" | "description" | "character"
@@ -69,7 +86,7 @@ const Controls: FC = () => {
 
   return (
     <>
-      {activeSceneKeys.includes("Create.LEVEL") && <ZoomControls />}
+      {isLevelSceneActive && <ZoomControls />}
       <MiniDrawer
         open={isDrawerOpen}
         onToggle={() => {
@@ -115,9 +132,16 @@ const Controls: FC = () => {
           onClick={() => setActiveModal("description")}
         />
         <Divider />
-        <items.LoadButton isDrawerOpen={isDrawerOpen} />
-        <items.SaveButton isDrawerOpen={isDrawerOpen} />
-        <items.ShareButton isDrawerOpen={isDrawerOpen} />
+        <items.LoadButton isDrawerOpen={isDrawerOpen} levelId={level?.id} />
+        <items.SaveButton
+          isDrawerOpen={isDrawerOpen}
+          settings={{ code, description, character }}
+          level={level}
+          onSaved={onSaved}
+        />
+        {canShare && (
+          <items.ShareButton isDrawerOpen={isDrawerOpen} levelId={level?.id} />
+        )}
         <Divider />
         <items.HelpButton isDrawerOpen={isDrawerOpen} />
         <items.ExitButton isDrawerOpen={isDrawerOpen} />

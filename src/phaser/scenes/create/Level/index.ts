@@ -114,8 +114,12 @@ export default class extends BaseLevel<LevelData> {
     ],
   }: tilemaps.ExportedOrthogonalTilemap) {
     this.road.fromTiledData(roadData, COLS)
-    for (const obj of obstacleObjects) this.obstacle.fromExportedObject(obj)
+    // Endpoints first: an obstacle and an endpoint can't share a tile, and if
+    // a level has them overlapping anyway (e.g. one converted from legacy,
+    // with a cow on the grass beside a house), losing the obstacle beats
+    // losing a house or the CFC.
     for (const obj of endpointObjects) this.endpoint.fromExportedObject(obj)
+    for (const obj of obstacleObjects) this.obstacle.fromExportedObject(obj)
     for (const obj of sceneryObjects) this.scenery.fromExportedObject(obj)
   }
 

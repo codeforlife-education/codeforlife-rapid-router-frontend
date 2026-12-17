@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import type { TiledProperty } from "tiled-types"
 
 import BaseObjectGroupLayerManager, {
   type Placed,
@@ -31,6 +32,8 @@ export default abstract class BaseRoadObjectManager<
     id: ID
     /** The original variant key of the object currently being dragged. */
     originalVariantKey: VariantKey
+    /** The other settings of the object being dragged, kept as they are. */
+    properties?: TiledProperty[]
   } | null = null
 
   private ghost: {
@@ -98,33 +101,68 @@ export default abstract class BaseRoadObjectManager<
       >[VariantKey]
     | undefined
 
-  /** Places an object with the given id and variant onto the tile. */
+  /**
+   * Places an object with the given id and variant onto the tile, with any
+   * other settings it had (e.g. a traffic light's timing).
+   */
   protected abstract place(
     tile: Phaser.Types.Tilemaps.Tile,
     id: ID,
     variantKey: VariantKey,
+    properties?: TiledProperty[],
   ): void
 
-  /** Exports every placed object as Tiled objects, keyed by their tile. */
-  toExportedObjects(): ExportedRoadObject<ID>[] {
-    const objects: ExportedRoadObject<ID>[] = []
+  /**
+   * The key of the placed object under the pointer on the given tile, or
+   * `null` if there's none. By default, a tile holds one object, so it's the
+   * tile itself if anything is placed there.
+   */
+  protected keyAt(
+    _pointer: Phaser.Input.Pointer,
+    tile: Phaser.Types.Tilemaps.Tile,
+  ): Phaser.Types.Tilemaps.Tile | null {
+    return this.getPlaced(tile) ? tile : null
+  }
+
+  /**
+   * The key of the object just placed on the given tile with the given
+   * variant. By default, a tile holds one object, so it's the tile itself.
+   */
+  protected keyFor(
+    tile: Phaser.Types.Tilemaps.Tile,
+    // Used by subclasses whose tiles hold several objects.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    _variantKey: VariantKey,
+  ): Phaser.Types.Tilemaps.Tile {
+    return tile
+  }
+
+  /** Every placed object, with its tile. By default, one per tile. */
+  protected placedObjects() {
+    const objects: {
+      tile: Phaser.Types.Tilemaps.Tile
+      placed: Placed<ID, VariantKey>
+    }[] = []
     for (let row = 0; row < this.level.tilemap.height; row++) {
       for (let col = 0; col < this.level.tilemap.width; col++) {
         const placed = this.getPlaced({ row, col })
-        if (!placed) continue
-
-        objects.push({
-          gid: placed.id,
-          properties: [
-            { name: "variant", type: "string", value: placed.variantKey },
-            { name: "tileRow", type: "int", value: row },
-            { name: "tileCol", type: "int", value: col },
-          ],
-        })
+        if (placed) objects.push({ tile: { row, col }, placed })
       }
     }
-
     return objects
+  }
+
+  /** Exports every placed object as Tiled objects, keyed by their tile. */
+  toExportedObjects(): ExportedRoadObject<ID>[] {
+    return this.placedObjects().map(({ tile: { row, col }, placed }) => ({
+      gid: placed.id,
+      properties: [
+        { name: "variant", type: "string", value: placed.variantKey },
+        { name: "tileRow", type: "int", value: row },
+        { name: "tileCol", type: "int", value: col },
+        ...(placed.properties ?? []),
+      ],
+    }))
   }
 
   /**
@@ -134,11 +172,21 @@ export default abstract class BaseRoadObjectManager<
    */
   fromExportedObject({
     gid,
-    properties: [{ value: variantKey }, { value: row }, { value: col }],
+    properties: [
+      { value: variantKey },
+      { value: row },
+      { value: col },
+      ...rest
+    ],
   }: ExportedRoadObject<ID>) {
     const tile = { row, col }
     if (!this.canPlace(tile, gid)) return
-    this.place(tile, gid, variantKey as VariantKey)
+    this.place(
+      tile,
+      gid,
+      variantKey as VariantKey,
+      rest.length > 0 ? rest : undefined,
+    )
   }
 
   protected sameKey(
@@ -167,8 +215,8 @@ export default abstract class BaseRoadObjectManager<
     index = index === -1 || ++index >= validKeys.length ? 0 : index
 
     this.remove(tile)
-    this.place(tile, placed.id, validKeys[index])
-    this.select(tile)
+    this.place(tile, placed.id, validKeys[index], placed.properties)
+    this.select(this.keyFor(tile, validKeys[index]))
   }
 
   /** Road objects are only ever rotated between discrete facing variants. */
@@ -257,12 +305,15 @@ export default abstract class BaseRoadObjectManager<
   }
 
   /**
-   * Begin dragging the object with the given id from the given tile. If an
-   * object already occupies the tile, it's temporarily removed until the
-   * drag ends.
+   * Begin dragging the object with the given id from the given tile: either
+   * the `existing` placed object identified by `tile`, which is temporarily
+   * removed until the drag ends, or a new one.
    */
-  private startDrag(tile: Phaser.Types.Tilemaps.Tile, id: ID) {
-    const existing = this.getPlaced(tile)
+  private startDrag(
+    tile: Phaser.Types.Tilemaps.Tile,
+    id: ID,
+    existing: Placed<ID, VariantKey> | null = null,
+  ) {
     const originalVariantKey = existing
       ? existing.variantKey
       : this.validVariantKeys(tile, id)[0]
@@ -270,7 +321,12 @@ export default abstract class BaseRoadObjectManager<
     if (existing) this.remove(tile)
 
     this.deselect()
-    this.drag = { tile, id, originalVariantKey }
+    this.drag = {
+      tile,
+      id,
+      originalVariantKey,
+      properties: existing?.properties,
+    }
     this.setIsDragging(true)
     // Only a not-yet-placed object should look ghost-like while dragging.
     this.createGhost(id, existing ? 1 : 0.5)
@@ -283,10 +339,11 @@ export default abstract class BaseRoadObjectManager<
   private endDrag() {
     if (!this.drag) return
 
-    const { id, originalVariantKey } = this.drag
+    const { id, originalVariantKey, properties } = this.drag
     const finalTile = this.ghost?.tile ?? this.drag.tile
+    const finalVariantKey = this.ghost?.variantKey ?? originalVariantKey
 
-    this.place(finalTile, id, this.ghost?.variantKey ?? originalVariantKey)
+    this.place(finalTile, id, finalVariantKey, properties)
 
     this.drag = null
     this.setIsDragging(false)
@@ -298,7 +355,7 @@ export default abstract class BaseRoadObjectManager<
     if (tool !== null) this.createGhost(tool)
     else this.destroyGhost()
 
-    this.select(finalTile)
+    this.select(this.keyFor(finalTile, finalVariantKey))
     this.level.input.setDefaultCursor("grab")
   }
 
@@ -316,10 +373,11 @@ export default abstract class BaseRoadObjectManager<
 
       // My own placed object is always selectable, regardless of whether my
       // box is the active tool - switch the toolbox to it first.
-      const existing = this.getPlaced(tile)
-      if (existing) {
+      const key = this.keyAt(pointer, tile)
+      const existing = key && this.getPlaced(key)
+      if (key && existing) {
         this.claimToolbox(existing.id)
-        this.startDrag(tile, existing.id)
+        this.startDrag(key, existing.id, existing)
         return
       }
 
@@ -353,7 +411,11 @@ export default abstract class BaseRoadObjectManager<
       }
 
       const tile = this.level.worldToTile(pointer.worldX, pointer.worldY)
-      if (tile && this.getPlaced(tile) && this.level.toolbox?.box !== "road") {
+      if (
+        tile &&
+        this.keyAt(pointer, tile) &&
+        this.level.toolbox?.box !== "road"
+      ) {
         // My own placed object is always selectable/draggable, regardless of
         // whether my box is the active tool - but the road tool takes
         // priority over showing a "grab" cursor for an endpoint on the tile.

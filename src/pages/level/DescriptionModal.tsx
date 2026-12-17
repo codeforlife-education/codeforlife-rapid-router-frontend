@@ -99,7 +99,8 @@ const DescriptionModal: FC<DescriptionModalProps> = ({ level, video }) => {
     <LevelModal
       open={open}
       onClose={() => setOpen(false)}
-      title={`Level ${level.id}`}
+      // Custom levels are known by their name, not their id.
+      title={level.tilemapGroup ? `Level ${level.id}` : level.name}
       fullWidthActions
       actions={
         <Box
@@ -139,11 +140,16 @@ const DescriptionModal: FC<DescriptionModalProps> = ({ level, video }) => {
         </Box>
       }
     >
-      <Typography variant="h6">{level.name || "Level Subtitle"}</Typography>
+      {level.tilemapGroup && (
+        <Typography variant="h6">{level.name || "Level Subtitle"}</Typography>
+      )}
       <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-        <Typography>
+        <Typography sx={{ whiteSpace: "pre-line" }}>
           {level.description ||
-            "This is a placeholder description explaining what to do in this level."}
+            (level.tilemapGroup
+              ? "This is a placeholder description explaining what to do in this level."
+              : // Legacy's default for custom levels.
+                "Can you find the shortest route?")}
         </Typography>
         {video && <VideoEmbed src={video} />}
       </Stack>

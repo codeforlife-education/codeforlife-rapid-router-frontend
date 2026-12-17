@@ -1,672 +1,247 @@
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  Divider,
+  Stack,
+  Tab,
+  Tabs,
+  Typography,
+  tabClasses,
+} from "@mui/material"
+import { type FC, useState } from "react"
+import { Link, useNavigate } from "react-router"
 import { CloudDownload as CloudDownloadIcon } from "@mui/icons-material"
-import { type FC } from "react"
 
 import {
   ButtonItem,
   type ButtonItemProps,
 } from "../../../components/miniDrawers"
-import { usePhaserGameContext } from "../../../app/hooks"
+import {
+  type CustomLevel,
+  type CustomLevelSummary,
+  type ListCustomLevelsArg,
+  useDestroyCustomLevelMutation,
+  useListCustomLevelsQuery,
+} from "../../../api/level"
+import paths from "../../../routes/paths"
+import { useRetrieveSessionQuery } from "../../../api/session"
 
-const exampleExportedLevel = {
-  properties: [
-    {
-      name: "background",
-      type: "string",
-      value: "GRASS",
-    },
-  ],
-  layers: [
-    {
-      data: [
-        1610612738, -1610612735, -1610612731, 1610612741, 1610612739,
-        -1610612731, 1610612738, -1610612731, 1610612738, -1610612731,
-        -1073741822, -1610612735, 2, 0, 1, 0, -1073741821, -1610612731,
-        -1073741821, -1610612731, 1610612741, -1610612735, -1610612734, 0,
-        -1073741819, 0, -1073741822, -1610612731, -1073741819, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1610612738, -1610612731, 5,
-        0, 1610612738, -1610612735, 2, 1610612738, -1610612735, 2, -1073741821,
-        -1610612731, 1, 0, 1, 0, 1, -1073741821, 1610612739, -1610612734,
-        -1073741819, 0, -1073741822, -1610612731, -1073741822, -1610612735,
-        -1610612734, -1073741819, -1073741822, -1610612731,
-      ],
-    },
-    {
-      objects: [],
-    },
-    {
-      objects: [
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "top",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 0,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 1,
-            },
-          ],
-        },
-        {
-          gid: 18,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "left",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 0,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 2,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "inTopLeft",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 0,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 4,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "inTopLeft",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 0,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 6,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "inTopLeft",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 0,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 8,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "outTopRight",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 1,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 0,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "inTopLeft",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 1,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 8,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "top",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 2,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 0,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "outTopLeft",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 2,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 2,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "left",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 2,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 4,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "inBottomLeft",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 2,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 6,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "top",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 2,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 8,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "inTopLeft",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 5,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 0,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "bottom",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 5,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 5,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "top",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 5,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 8,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "inTopLeft",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 6,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 7,
-            },
-          ],
-        },
-        {
-          gid: 24,
-          properties: [
-            {
-              name: "variant",
-              type: "string",
-              value: "outTopRight",
-            },
-            {
-              name: "tileRow",
-              type: "int",
-              value: 7,
-            },
-            {
-              name: "tileCol",
-              type: "int",
-              value: 2,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      objects: [
-        {
-          gid: 29,
-          x: 424.88888888888886,
-          y: 301.33333333333337,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 45,
-          x: 320,
-          y: 448.44444444444446,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: 371.5555555555555,
-          y: -5.333333333333357,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 37,
-          x: 524.4444444444445,
-          y: 297.33333333333326,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 35,
-          x: 249.33333333333331,
-          y: 590.2222222222223,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 35,
-          x: 363.1111111111111,
-          y: 588.888888888889,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 35,
-          x: 471.1111111111112,
-          y: 591.1111111111111,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 35,
-          x: 131.99999999999997,
-          y: 583.1111111111111,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 35,
-          x: 6.666666666666643,
-          y: 579.1111111111109,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: -1.7777777777777786,
-          y: -2.2222222222222214,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: 652.3333333333333,
-          y: 89.16666666666666,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: 571,
-          y: -4.5,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: 180,
-          y: -4.666666666666657,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: -84,
-          y: 70,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: 658.6666666666666,
-          y: 210,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: 657.3333333333333,
-          y: 340.6666666666667,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: 657.3333333333333,
-          y: 472.6666666666667,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: -78.66666666666666,
-          y: 467.3333333333333,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: -82.66666666666666,
-          y: 342.00000000000006,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 39,
-          x: -85.33333333333334,
-          y: 226,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 35,
-          x: 581.3333333333333,
-          y: 591.3333333333335,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 34,
-          x: 318.2222222222222,
-          y: 144.4444444444444,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 34,
-          x: 220.44444444444446,
-          y: 316.8888888888889,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 34,
-          x: 264,
-          y: 253.77777777777774,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 34,
-          x: 198.22222222222217,
-          y: 425.3333333333332,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 34,
-          x: 188.44444444444443,
-          y: 168.44444444444443,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 26,
-          x: 140.44444444444446,
-          y: 292,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 27,
-          x: 0.8888888888888857,
-          y: 291.1111111111111,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 27,
-          x: 118.28313038827082,
-          y: 253.92622291443703,
-          width: 64,
-          height: 64,
-          rotation: 177.00295741971627,
-        },
-        {
-          gid: 34,
-          x: 320.88888888888886,
-          y: 285.7777777777777,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 34,
-          x: 576.8888888888888,
-          y: 233.33333333333334,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 34,
-          x: 587.5555555555555,
-          y: 340,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-        {
-          gid: 34,
-          x: 56.888888888888886,
-          y: 524.8888888888888,
-          width: 64,
-          height: 64,
-          rotation: 0,
-        },
-      ],
-    },
-  ],
+type Scope = ListCustomLevelsArg["scope"]
+
+// The theme's buttons are at least 150px wide: too wide for three on a row.
+const BUTTON_MIN_WIDTH = 80
+
+/** Who made the level (if it's shared) and whether it's awaiting approval. */
+function details(scope: Scope, level: CustomLevelSummary) {
+  return [
+    scope === "shared" ? `By ${level.owner}` : undefined,
+    level.needs_approval ? "Waiting for approval" : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ")
 }
 
-export interface LoadButtonProps
-  extends Pick<ButtonItemProps, "isDrawerOpen"> {}
+const LevelList: FC<{
+  scope: Scope
+  onOpen: (id: CustomLevel["id"]) => void
+  onDelete: (level: CustomLevelSummary) => void
+}> = ({ scope, onOpen, onDelete }) => {
+  const { data, isError, isLoading } = useListCustomLevelsQuery({ scope })
 
-const LoadButton: FC<LoadButtonProps> = ({ isDrawerOpen }) => {
-  const {
-    ref: { current: phaserGame },
-  } = usePhaserGameContext()
+  if (isLoading) return <CircularProgress sx={{ m: 2 }} />
+  // 401, 403 and server errors are also shown in a dialog (see
+  // `apiStatusMiddleware`).
+  if (isError || !data)
+    return (
+      <DialogContentText>We couldn&apos;t get the levels.</DialogContentText>
+    )
+  if (!data.levels.length)
+    return (
+      <DialogContentText>
+        {scope === "owned"
+          ? "You haven't saved any levels yet."
+          : "No levels have been shared with you yet."}
+      </DialogContentText>
+    )
 
   return (
-    <ButtonItem
-      isDrawerOpen={isDrawerOpen}
-      text="Load"
-      icon={<CloudDownloadIcon />}
-      // TODO: Fetch the level's Tiled JSON from the API instead of using the
-      //  hardcoded example.
-      onClick={() =>
-        phaserGame?.setVariable("exportedLevel", exampleExportedLevel)
-      }
-    />
+    <Stack divider={<Divider />}>
+      {data.levels.map(level => (
+        <Box
+          key={level.id}
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 1,
+            py: 1,
+          }}
+        >
+          <Box sx={{ flex: "1 1 200px", minWidth: 0 }}>
+            <Typography sx={{ mb: 0, overflowWrap: "anywhere" }}>
+              {level.name}
+            </Typography>
+            {details(scope, level) && (
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 0 }}>
+                {details(scope, level)}
+              </Typography>
+            )}
+          </Box>
+          <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
+            <Button
+              size="small"
+              sx={{ minWidth: BUTTON_MIN_WIDTH }}
+              onClick={() => onOpen(level.id)}
+            >
+              Open
+            </Button>
+            <Button
+              size="small"
+              variant="outlined"
+              sx={{ minWidth: BUTTON_MIN_WIDTH }}
+              component={Link}
+              to={paths.rapidRouter.custom(level.id)}
+            >
+              Play
+            </Button>
+            {scope === "owned" && (
+              <Button
+                size="small"
+                variant="outlined"
+                sx={{ minWidth: BUTTON_MIN_WIDTH }}
+                onClick={() => onDelete(level)}
+              >
+                Delete
+              </Button>
+            )}
+          </Box>
+        </Box>
+      ))}
+    </Stack>
+  )
+}
+
+export interface LoadButtonProps extends Pick<ButtonItemProps, "isDrawerOpen"> {
+  /** The id of the level being edited, if it was loaded or saved. */
+  levelId?: CustomLevel["id"]
+}
+
+/**
+ * Lists the user's own levels and the levels shared with them, to open in the
+ * editor, play or (their own) delete.
+ */
+const LoadButton: FC<LoadButtonProps> = ({ isDrawerOpen, levelId }) => {
+  const navigate = useNavigate()
+  const { data: session } = useRetrieveSessionQuery()
+  const [open, setOpen] = useState(false)
+  const [scope, setScope] = useState<Scope>("owned")
+  const [toDelete, setToDelete] = useState<CustomLevelSummary>()
+  const [destroyLevel, { isLoading: isDeleting }] =
+    useDestroyCustomLevelMutation()
+
+  const openLevel = (id: CustomLevel["id"]) => {
+    setOpen(false)
+    void navigate(paths.rapidRouter.levelEditor(id))
+  }
+
+  const deleteLevel = (level: CustomLevelSummary) => {
+    destroyLevel(level.id)
+      .unwrap()
+      .then(() => {
+        // The open level is gone: start a new one.
+        if (level.id === levelId)
+          void navigate(paths.rapidRouter.levelEditor(), { replace: true })
+      })
+      // Errors are shown in a dialog by `apiStatusMiddleware`, and a level
+      // that's already gone drops out of the refreshed list.
+      .catch(() => {})
+      .finally(() => setToDelete(undefined))
+  }
+
+  return (
+    <>
+      <ButtonItem
+        isDrawerOpen={isDrawerOpen}
+        text="Load"
+        icon={<CloudDownloadIcon />}
+        onClick={() => setOpen(true)}
+      />
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        fullWidth
+        maxWidth="md"
+        // The theme centres a dialog's content: let the list fill the width.
+        slotProps={{ paper: { sx: { alignItems: "stretch" } } }}
+      >
+        <DialogTitle>Load a level</DialogTitle>
+        {session?.user ? (
+          <>
+            <Tabs
+              value={scope}
+              onChange={(_, value: Scope) => setScope(value)}
+              variant="standard"
+              sx={{
+                px: 3,
+                // The theme's tabs are for dark backgrounds (white text).
+                [`& .${tabClasses.root}`]: { border: "none" },
+                [`& .${tabClasses.root}:not(.${tabClasses.selected})`]: {
+                  color: "text.secondary",
+                },
+                [`& .${tabClasses.selected}`]: {
+                  borderBottom: "2px solid",
+                },
+              }}
+            >
+              <Tab value="owned" label="My levels" />
+              <Tab value="shared" label="Shared with me" />
+            </Tabs>
+            <DialogContent>
+              <LevelList
+                scope={scope}
+                onOpen={openLevel}
+                onDelete={setToDelete}
+              />
+            </DialogContent>
+          </>
+        ) : (
+          <DialogContent>
+            <DialogContentText>Log in to load your levels.</DialogContentText>
+          </DialogContent>
+        )}
+        <DialogActions sx={{ justifyContent: "center" }}>
+          <Button onClick={() => setOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog open={Boolean(toDelete)} onClose={() => setToDelete(undefined)}>
+        <DialogTitle>Delete this level?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            &quot;{toDelete?.name}&quot; will be deleted for good, including for
+            anyone it&apos;s shared with.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button variant="outlined" onClick={() => setToDelete(undefined)}>
+            Cancel
+          </Button>
+          <Button
+            // The theme's red button.
+            className="alert"
+            disabled={isDeleting}
+            onClick={() => toDelete && deleteLevel(toDelete)}
+          >
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
   )
 }
 

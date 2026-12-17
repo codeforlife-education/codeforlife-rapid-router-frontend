@@ -28,8 +28,8 @@ function isAttempt(levelResult: LevelResult) {
 
 /**
  * Scores each successful run (from the commands in the redux state and the
- * program's blocks) and, for students and independent learners on a default
- * level, submits every attempt - a failed run scores 0.
+ * program's blocks) and, for students and independent learners, submits
+ * every attempt - a failed run scores 0.
  *
  * @returns The score of the current result, once worked out (undefined for a
  * failed run).
@@ -92,10 +92,9 @@ export function useRunScore(level: ScoredLevel, levelResult?: LevelResult) {
     }
 
     // Only students' attempts are recorded (school students and independent
-    // learners). Custom levels aren't recorded yet.
+    // learners).
     const userType = session?.user?.type
     if (
-      level.tilemapGroup &&
       (userType === "student" || userType === "indy") &&
       isAttempt(levelResult)
     ) {
@@ -107,8 +106,12 @@ export function useRunScore(level: ScoredLevel, levelResult?: LevelResult) {
       // Any error the user needs to know about is shown by
       // `apiStatusMiddleware`.
       void createLevelMetrics({
-        group: API_DEFAULT_LEVEL_GROUPS[level.tilemapGroup],
-        number: level.id,
+        ...(level.tilemapGroup
+          ? {
+              group: API_DEFAULT_LEVEL_GROUPS[level.tilemapGroup],
+              number: level.id,
+            }
+          : { custom_level: level.id }),
         score: score?.total ?? 0,
         time_spent: timeSpent,
       })

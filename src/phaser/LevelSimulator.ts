@@ -298,6 +298,9 @@ export default class LevelSimulator {
         kind: o.gid === PIGEON_ID ? ("PIGEON" as const) : ("COW" as const),
         active: true,
       }))
+      // An animal on the grass is only scenery: the character can never reach,
+      // sense or scare it.
+      .filter(animal => this.navigator.openSides(animal.tile) !== undefined)
   }
 
   /** Where the character currently is. */

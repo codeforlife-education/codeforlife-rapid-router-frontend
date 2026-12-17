@@ -1,4 +1,7 @@
-import type { TiledMapOrthogonal as _OrthogonalTilemap } from "tiled-types"
+import type {
+  TiledProperty,
+  TiledMapOrthogonal as _OrthogonalTilemap,
+} from "tiled-types"
 
 import type * as images from "../images"
 import * as layers from "../layers"
@@ -271,6 +274,8 @@ export type ExportedRoadObject<GID extends layers.objectGroup.objects.ID> = {
     { name: "variant"; type: "string"; value: string },
     { name: "tileRow"; type: "int"; value: number },
     { name: "tileCol"; type: "int"; value: number },
+    // Any other settings, e.g. a traffic light's timing.
+    ...TiledProperty[],
   ]
 }
 /** The minimal data needed to recreate a free (non-tile-anchored) object. */
@@ -338,10 +343,15 @@ export const importOrthogonal = ({
     GID extends layers.objectGroup.objects.ID,
   >({
     gid,
-    properties: [{ value: variantKey }, { value: row }, { value: col }],
+    properties: [
+      { value: variantKey },
+      { value: row },
+      { value: col },
+      ...properties
+    ],
   }: ExportedRoadObject<GID>) => {
     const factory = layers.objectGroup.objects.getFactory<N, GID, string>(gid)!
-    return factory[variantKey]({ row, col })
+    return factory[variantKey]({ row, col, properties })
   }
 
   // Reconstructs a full free object from its minimal exported data.

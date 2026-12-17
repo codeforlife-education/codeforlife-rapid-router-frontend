@@ -1,5 +1,5 @@
 import * as yup from "yup"
-import { Box, CircularProgress } from "@mui/material"
+import { Box, Button, CircularProgress, Typography } from "@mui/material"
 import {
   type FC,
   type ReactNode,
@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react"
-import { handleResultState } from "codeforlife/utils/api"
+import { navigateToLegacy } from "codeforlife/utils/legacy"
 import { useParamsRequired } from "codeforlife/hooks"
 
 import {
@@ -34,7 +34,7 @@ import {
 } from "../../phaser"
 import {
   type Level as LevelModel,
-  useRetrieveLevelQuery,
+  useRetrieveCustomLevelQuery,
 } from "../../api/level"
 import OutcomeModal, { type OutcomeModalProps } from "./OutcomeModal"
 import Panels, { type PanelsProps } from "./Panels"
@@ -157,16 +157,80 @@ const PythonContext: FC<
   )
 }
 
-const InnerCustom: FC<Pick<LevelModel, "id">> = ({ id }) =>
-  handleResultState(useRetrieveLevelQuery(id), level => (
+/** Shown when a custom level doesn't exist, or the user may not open it. */
+const CantOpen: FC = () => (
+  <Box
+    sx={{
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 2,
+      height: "100vh",
+      p: 2,
+      textAlign: "center",
+    }}
+  >
+    <Typography variant="h5">We can&apos;t open this level</Typography>
+    <Typography>
+      It may have been deleted, or it hasn&apos;t been shared with you.
+    </Typography>
+    <Button onClick={() => navigateToLegacy(paths.rapidRouter.levels)}>
+      Back to levels
+    </Button>
+  </Box>
+)
+
+const InnerCustom: FC<Pick<LevelModel, "id">> = ({ id }) => {
+  const session = useRetrieveSessionQuery()
+  // Treat the user as logged out if the session couldn't be fetched.
+  const isLoggedOut = Boolean(
+    (session.data && !session.data.user) || session.isError,
+  )
+  const level = useRetrieveCustomLevelQuery(id, {
+    skip: !session.data?.user,
+  })
+
+  // Custom levels need a login. Django's page asks them to log in, so it needs
+  // a full page load. Replace (rather than push) so "back" doesn't return here.
+  useEffect(() => {
+    if (isLoggedOut)
+      window.location.replace(getLoginRequiredPath("rapidRouter"))
+  }, [isLoggedOut])
+
+  // 401, 403 and server errors are also shown in a dialog (see
+  // `apiStatusMiddleware`).
+  if (level.isError) return <CantOpen />
+  if (!level.data) return <Loading />
+
+  const {
+    name,
+    description,
+    hint,
+    mode,
+    blockly_toolbox_block_types,
+    tilemap,
+    max_fuel,
+  } = level.data
+  return (
     <Resolved
-      {...level}
+      id={id}
+      name={name}
+      description={description}
+      hint={hint}
+      mode={mode}
+      blockly_toolbox_block_types={blockly_toolbox_block_types}
+      tilemap={tilemap}
+      maxFuel={max_fuel}
       // Custom levels do not have a predefined tilemap group.
       tilemapGroup={undefined}
       // Provide the full set of character commands for custom levels.
       commands={CHARACTER_COMMANDS}
+      // Custom levels have no model solution so are scored on their route only.
+      disableAlgorithmScore
     />
-  ))
+  )
+}
 
 type CustomProps = {}
 

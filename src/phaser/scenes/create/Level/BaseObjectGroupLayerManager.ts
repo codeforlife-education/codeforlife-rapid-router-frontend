@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import type { TiledProperty } from "tiled-types"
 
 import BaseToolboxManager from "./BaseToolboxManager"
 import type { default as Level } from "."
@@ -13,6 +14,9 @@ export type Placed<ID extends number, VariantKey extends string> = {
   id: ID
   variantKey: VariantKey
   obj: Phaser.GameObjects.Image
+  /** Any other settings saved with the object, e.g. a traffic light's
+   * timing, kept as they are through moves, rotations and saves. */
+  properties?: TiledProperty[]
 }
 
 /**
