@@ -7,11 +7,12 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  List,
-  ListItem,
-  ListItemText,
+  Divider,
+  Stack,
   Tab,
   Tabs,
+  Typography,
+  tabClasses,
 } from "@mui/material"
 import { type FC, useState } from "react"
 import { Link, useNavigate } from "react-router"
@@ -32,6 +33,19 @@ import paths from "../../../routes/paths"
 import { useRetrieveSessionQuery } from "../../../api/session"
 
 type Scope = ListCustomLevelsArg["scope"]
+
+// The theme's buttons are at least 150px wide: too wide for three on a row.
+const BUTTON_MIN_WIDTH = 80
+
+/** Who made the level (if it's shared) and whether it's awaiting approval. */
+function details(scope: Scope, level: CustomLevelSummary) {
+  return [
+    scope === "shared" ? `By ${level.owner}` : undefined,
+    level.needs_approval ? "Waiting for approval" : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
 
 const LevelList: FC<{
   scope: Scope
@@ -57,51 +71,59 @@ const LevelList: FC<{
     )
 
   return (
-    <List dense>
+    <Stack divider={<Divider />}>
       {data.levels.map(level => (
-        <ListItem
+        <Box
           key={level.id}
-          divider
-          secondaryAction={
-            <Box sx={{ display: "flex", gap: 1 }}>
-              <Button size="small" onClick={() => onOpen(level.id)}>
-                Open
-              </Button>
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 1,
+            py: 1,
+          }}
+        >
+          <Box sx={{ flex: "1 1 200px", minWidth: 0 }}>
+            <Typography sx={{ mb: 0, overflowWrap: "anywhere" }}>
+              {level.name}
+            </Typography>
+            {details(scope, level) && (
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 0 }}>
+                {details(scope, level)}
+              </Typography>
+            )}
+          </Box>
+          <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
+            <Button
+              size="small"
+              sx={{ minWidth: BUTTON_MIN_WIDTH }}
+              onClick={() => onOpen(level.id)}
+            >
+              Open
+            </Button>
+            <Button
+              size="small"
+              variant="outlined"
+              sx={{ minWidth: BUTTON_MIN_WIDTH }}
+              component={Link}
+              to={paths.rapidRouter.custom(level.id)}
+            >
+              Play
+            </Button>
+            {scope === "owned" && (
               <Button
                 size="small"
                 variant="outlined"
-                component={Link}
-                to={paths.rapidRouter.custom(level.id)}
+                sx={{ minWidth: BUTTON_MIN_WIDTH }}
+                onClick={() => onDelete(level)}
               >
-                Play
+                Delete
               </Button>
-              {scope === "owned" && (
-                <Button
-                  size="small"
-                  variant="outlined"
-                  color="error"
-                  onClick={() => onDelete(level)}
-                >
-                  Delete
-                </Button>
-              )}
-            </Box>
-          }
-          // Room for the buttons.
-          sx={{ pr: scope === "owned" ? 30 : 20 }}
-        >
-          <ListItemText
-            primary={level.name}
-            secondary={[
-              scope === "shared" ? `By ${level.owner}` : undefined,
-              level.needs_approval ? "Waiting for approval" : undefined,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          />
-        </ListItem>
+            )}
+          </Box>
+        </Box>
       ))}
-    </List>
+    </Stack>
   )
 }
 
@@ -155,6 +177,8 @@ const LoadButton: FC<LoadButtonProps> = ({ isDrawerOpen, levelId }) => {
         onClose={() => setOpen(false)}
         fullWidth
         maxWidth="md"
+        // The theme centres a dialog's content: let the list fill the width.
+        slotProps={{ paper: { sx: { alignItems: "stretch" } } }}
       >
         <DialogTitle>Load a level</DialogTitle>
         {session?.user ? (
@@ -162,7 +186,18 @@ const LoadButton: FC<LoadButtonProps> = ({ isDrawerOpen, levelId }) => {
             <Tabs
               value={scope}
               onChange={(_, value: Scope) => setScope(value)}
-              sx={{ px: 3 }}
+              variant="standard"
+              sx={{
+                px: 3,
+                // The theme's tabs are for dark backgrounds (white text).
+                [`& .${tabClasses.root}`]: { border: "none" },
+                [`& .${tabClasses.root}:not(.${tabClasses.selected})`]: {
+                  color: "text.secondary",
+                },
+                [`& .${tabClasses.selected}`]: {
+                  borderBottom: "2px solid",
+                },
+              }}
             >
               <Tab value="owned" label="My levels" />
               <Tab value="shared" label="Shared with me" />
@@ -180,7 +215,7 @@ const LoadButton: FC<LoadButtonProps> = ({ isDrawerOpen, levelId }) => {
             <DialogContentText>Log in to load your levels.</DialogContentText>
           </DialogContent>
         )}
-        <DialogActions>
+        <DialogActions sx={{ justifyContent: "center" }}>
           <Button onClick={() => setOpen(false)}>Close</Button>
         </DialogActions>
       </Dialog>
@@ -197,7 +232,8 @@ const LoadButton: FC<LoadButtonProps> = ({ isDrawerOpen, levelId }) => {
             Cancel
           </Button>
           <Button
-            color="error"
+            // The theme's red button.
+            className="alert"
             disabled={isDeleting}
             onClick={() => toDelete && deleteLevel(toDelete)}
           >
