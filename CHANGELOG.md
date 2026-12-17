@@ -1,3 +1,10 @@
+# [1.14.0](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.13.0...v1.14.0) (2026-12-17)
+
+
+### Features
+
+* Custom levels ([#120](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/issues/120)) ([86d5883](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/commit/86d5883a57f25224bc0a3677fdb5f9c515c62eb2))
+
 # [1.13.0](https://github.com/codeforlife-education/codeforlife-rapid-router-frontend/compare/v1.12.0...v1.13.0) (2026-12-09)
 
 
