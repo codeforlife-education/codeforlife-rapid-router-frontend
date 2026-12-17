@@ -68,10 +68,16 @@ export type SharingRecipient = {
   name: string
   /** Whether the level is shared with them. */
   shared: boolean
+  /** Whether it can't be unshared from them (a student's teacher). */
+  always_shared: boolean
 }
 
-/** Who a level can be shared with, e.g. a class's students. */
-export type SharingGroup = { name: string; people: SharingRecipient[] }
+/** Who a level can be shared with: a class's students, or teachers. */
+export type SharingGroup = {
+  kind: "class" | "teachers"
+  name: string
+  people: SharingRecipient[]
+}
 
 export type RetrieveCustomLevelSharingResult = {
   can_share: boolean

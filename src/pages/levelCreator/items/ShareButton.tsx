@@ -3,16 +3,22 @@ import {
   Button,
   Checkbox,
   CircularProgress,
+  Collapse,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
   FormControlLabel,
+  IconButton,
+  Tooltip,
   Typography,
 } from "@mui/material"
-import { type FC, useState } from "react"
-import { People as PeopleIcon } from "@mui/icons-material"
+import {
+  ExpandMore as ExpandMoreIcon,
+  People as PeopleIcon,
+} from "@mui/icons-material"
+import { type FC, type ReactNode, useState } from "react"
 
 import {
   ButtonItem,
@@ -21,60 +27,227 @@ import {
 import {
   type CustomLevel,
   type SharingGroup,
+  type SharingRecipient,
   type UpdateCustomLevelSharingArg,
   useRetrieveCustomLevelSharingQuery,
   useUpdateCustomLevelSharingMutation,
 } from "../../../api/level"
 
-const Group: FC<{
-  group: SharingGroup
-  disabled: boolean
-  onChange: (
-    action: UpdateCustomLevelSharingArg["action"],
-    recipients: number[],
-  ) => void
-}> = ({ group, disabled, onChange }) => {
-  const sharedCount = group.people.filter(({ shared }) => shared).length
-  const allShared = sharedCount === group.people.length
-  const ids = group.people.map(({ id }) => id)
+type OnChange = (
+  action: UpdateCustomLevelSharingArg["action"],
+  recipients: number[],
+) => void
+
+/** A heading that shows or hides what's under it. */
+const Collapsible: FC<{
+  title: ReactNode
+  defaultOpen: boolean
+  children: ReactNode
+}> = ({ title, defaultOpen, children }) => {
+  const [open, setOpen] = useState(defaultOpen)
 
   return (
-    <Box sx={{ mb: 2 }}>
+    <Box sx={{ mb: 1 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        <IconButton
+          size="small"
+          aria-expanded={open}
+          aria-label={open ? "Hide" : "Show"}
+          onClick={() => setOpen(!open)}
+        >
+          <ExpandMoreIcon
+            sx={{
+              transform: open ? "rotate(0deg)" : "rotate(-90deg)",
+              transition: "transform 150ms",
+            }}
+          />
+        </IconButton>
+        {title}
+      </Box>
+      <Collapse in={open} unmountOnExit>
+        <Box sx={{ pl: 5 }}>{children}</Box>
+      </Collapse>
+    </Box>
+  )
+}
+
+/** How many of the people have the level, e.g. "1 of 3 shared". */
+function sharedSummary(people: SharingRecipient[]) {
+  const shared = people.filter(person => person.shared).length
+  return `${shared} of ${people.length} shared`
+}
+
+/** A checkbox that shares with, or unshares from, all of the people. */
+const AllCheckbox: FC<{
+  label: ReactNode
+  people: SharingRecipient[]
+  disabled: boolean
+  onChange: OnChange
+}> = ({ label, people, disabled, onChange }) => {
+  const sharedCount = people.filter(({ shared }) => shared).length
+  const allShared = sharedCount === people.length
+  // A student's teacher always keeps their level, so isn't unshared.
+  const changeable = allShared
+    ? people.filter(({ always_shared }) => !always_shared)
+    : people
+
+  return (
+    <FormControlLabel
+      label={label}
+      control={
+        <Checkbox
+          checked={allShared}
+          indeterminate={sharedCount > 0 && !allShared}
+          disabled={disabled || !changeable.length}
+          onChange={() =>
+            onChange(
+              allShared ? "unshare" : "share",
+              changeable.map(({ id }) => id),
+            )
+          }
+        />
+      }
+    />
+  )
+}
+
+/** A checkbox for each person. */
+const People: FC<{
+  people: SharingRecipient[]
+  disabled: boolean
+  onChange: OnChange
+}> = ({ people, disabled, onChange }) => (
+  <Box
+    sx={{
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
+      mb: 1,
+    }}
+  >
+    {people.map(person => (
       <FormControlLabel
-        label={<Typography sx={{ fontWeight: 600 }}>{group.name}</Typography>}
+        key={person.id}
+        label={
+          person.always_shared ? (
+            <Tooltip title="A student's level is always shared with their teacher.">
+              <span>{person.name} (always)</span>
+            </Tooltip>
+          ) : (
+            person.name
+          )
+        }
         control={
           <Checkbox
-            checked={allShared}
-            indeterminate={sharedCount > 0 && !allShared}
-            disabled={disabled}
-            onChange={() => onChange(allShared ? "unshare" : "share", ids)}
+            checked={person.shared}
+            disabled={disabled || person.always_shared}
+            onChange={() =>
+              onChange(person.shared ? "unshare" : "share", [person.id])
+            }
           />
         }
       />
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
-          pl: 3,
-        }}
-      >
-        {group.people.map(person => (
-          <FormControlLabel
-            key={person.id}
-            label={person.name}
-            control={
-              <Checkbox
-                checked={person.shared}
+    ))}
+  </Box>
+)
+
+/** A section's heading, with how many people have the level. */
+const SectionTitle: FC<{ title: string; people: SharingRecipient[] }> = ({
+  title,
+  people,
+}) => (
+  <Typography variant="h6" sx={{ mb: 0 }}>
+    {title}{" "}
+    <Typography component="span" color="text.secondary">
+      ({sharedSummary(people)})
+    </Typography>
+  </Typography>
+)
+
+/**
+ * The classes, each collapsed so long lists of students only show when
+ * wanted, and the teachers.
+ */
+const Groups: FC<{
+  groups: SharingGroup[]
+  disabled: boolean
+  onChange: OnChange
+}> = ({ groups, disabled, onChange }) => {
+  const classes = groups.filter(({ kind }) => kind === "class")
+  const teacherGroups = groups.filter(({ kind }) => kind === "teachers")
+
+  return (
+    <>
+      {classes.length > 0 && (
+        <Collapsible
+          defaultOpen
+          title={
+            <SectionTitle
+              title="Classes"
+              people={classes.flatMap(({ people }) => people)}
+            />
+          }
+        >
+          {classes.map(klass => (
+            <Collapsible
+              key={klass.name}
+              defaultOpen={false}
+              title={
+                <AllCheckbox
+                  label={
+                    <>
+                      <Typography component="span" sx={{ fontWeight: 600 }}>
+                        {klass.name}
+                      </Typography>{" "}
+                      <Typography component="span" color="text.secondary">
+                        ({sharedSummary(klass.people)})
+                      </Typography>
+                    </>
+                  }
+                  people={klass.people}
+                  disabled={disabled}
+                  onChange={onChange}
+                />
+              }
+            >
+              <People
+                people={klass.people}
                 disabled={disabled}
-                onChange={() =>
-                  onChange(person.shared ? "unshare" : "share", [person.id])
-                }
+                onChange={onChange}
               />
-            }
-          />
-        ))}
-      </Box>
-    </Box>
+            </Collapsible>
+          ))}
+        </Collapsible>
+      )}
+      {teacherGroups.length > 0 && (
+        <Collapsible
+          defaultOpen
+          title={
+            <SectionTitle
+              title={teacherGroups[0].name}
+              people={teacherGroups.flatMap(({ people }) => people)}
+            />
+          }
+        >
+          {teacherGroups.map(group => (
+            <Box key={group.name}>
+              {group.people.length > 1 && (
+                <AllCheckbox
+                  label="All teachers"
+                  people={group.people}
+                  disabled={disabled}
+                  onChange={onChange}
+                />
+              )}
+              <People
+                people={group.people}
+                disabled={disabled}
+                onChange={onChange}
+              />
+            </Box>
+          ))}
+        </Collapsible>
+      )}
+    </>
   )
 }
 
@@ -139,14 +312,11 @@ const Sharing: FC<{ levelId: CustomLevel["id"] }> = ({ levelId }) => {
           {problem}
         </DialogContentText>
       )}
-      {groups.map(group => (
-        <Group
-          key={group.name}
-          group={group}
-          disabled={isUpdating || sharing.isFetching}
-          onChange={update}
-        />
-      ))}
+      <Groups
+        groups={groups}
+        disabled={isUpdating || sharing.isFetching}
+        onChange={update}
+      />
     </>
   )
 }

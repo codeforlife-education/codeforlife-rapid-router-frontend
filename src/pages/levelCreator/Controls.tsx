@@ -15,6 +15,7 @@ import DescriptionModal from "./DescriptionModal"
 import { MiniDrawer } from "../../components/miniDrawers"
 import { ZoomControls } from "../../phaser"
 import { usePhaserGameContext } from "../../app/hooks"
+import { useRetrieveSessionQuery } from "../../api/session"
 
 export interface ControlsProps {
   /** The level to edit, if one was loaded. Remount to load another. */
@@ -29,6 +30,9 @@ const Controls: FC<ControlsProps> = ({ level, onSaved }) => {
     ref: { current: phaserGame },
     activeSceneKeys,
   } = usePhaserGameContext()
+  // Independent learners can't share levels, so they don't get the button.
+  const { data: session } = useRetrieveSessionQuery()
+  const canShare = session?.user?.type !== "indy"
 
   // States for the modals and their content.
   const [initialSettings] = useState<EditorSettings>(() =>
@@ -135,7 +139,9 @@ const Controls: FC<ControlsProps> = ({ level, onSaved }) => {
           level={level}
           onSaved={onSaved}
         />
-        <items.ShareButton isDrawerOpen={isDrawerOpen} levelId={level?.id} />
+        {canShare && (
+          <items.ShareButton isDrawerOpen={isDrawerOpen} levelId={level?.id} />
+        )}
         <Divider />
         <items.HelpButton isDrawerOpen={isDrawerOpen} />
         <items.ExitButton isDrawerOpen={isDrawerOpen} />
