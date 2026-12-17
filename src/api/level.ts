@@ -61,8 +61,37 @@ export type UpdateCustomLevelResult = Pick<CustomLevel, "id">
 export type DestroyCustomLevelArg = CustomLevel["id"]
 export type DestroyCustomLevelResult = null
 
+/** Someone a level can be shared with. */
+export type SharingRecipient = {
+  /** Their user id. */
+  id: number
+  name: string
+  /** Whether the level is shared with them. */
+  shared: boolean
+}
+
+/** Who a level can be shared with, e.g. a class's students. */
+export type SharingGroup = { name: string; people: SharingRecipient[] }
+
+export type RetrieveCustomLevelSharingResult = {
+  can_share: boolean
+  /** Why the user can't share the level, if they can't. */
+  reason: string | null
+  groups: SharingGroup[]
+}
+export type RetrieveCustomLevelSharingArg = CustomLevel["id"]
+export type UpdateCustomLevelSharingResult = RetrieveCustomLevelSharingResult
+export type UpdateCustomLevelSharingArg = {
+  id: CustomLevel["id"]
+  action: "share" | "unshare"
+  /** The user ids of the people to share it with or unshare it from. */
+  recipients: SharingRecipient["id"][]
+}
+
 const detailUrl = (id: CustomLevel["id"]) =>
   buildUrl(customLevelUrls.detail, { url: { id } })
+
+const sharingUrl = (id: CustomLevel["id"]) => `${detailUrl(id)}sharing/`
 
 const levelApi = api.injectEndpoints({
   endpoints: build => ({
@@ -107,6 +136,37 @@ const levelApi = api.injectEndpoints({
         { type: "Level", id: "LIST" },
       ],
     }),
+    retrieveCustomLevelSharing: build.query<
+      RetrieveCustomLevelSharingResult,
+      RetrieveCustomLevelSharingArg
+    >({
+      query: id => ({ url: sharingUrl(id), method: "GET" }),
+    }),
+    updateCustomLevelSharing: build.mutation<
+      UpdateCustomLevelSharingResult,
+      UpdateCustomLevelSharingArg
+    >({
+      query: ({ id, ...body }) => ({
+        url: sharingUrl(id),
+        method: "POST",
+        body,
+      }),
+      // The API answers with the updated sharing: show it straight away.
+      async onQueryStarted({ id }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled
+          void dispatch(
+            levelApi.util.upsertQueryData(
+              "retrieveCustomLevelSharing",
+              id,
+              data,
+            ),
+          )
+        } catch {
+          // The component shows the error.
+        }
+      },
+    }),
   }),
 })
 
@@ -117,4 +177,6 @@ export const {
   useCreateCustomLevelMutation,
   useUpdateCustomLevelMutation,
   useDestroyCustomLevelMutation,
+  useRetrieveCustomLevelSharingQuery,
+  useUpdateCustomLevelSharingMutation,
 } = levelApi

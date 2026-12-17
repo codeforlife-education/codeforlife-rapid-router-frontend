@@ -135,7 +135,7 @@ const Controls: FC<ControlsProps> = ({ level, onSaved }) => {
           level={level}
           onSaved={onSaved}
         />
-        <items.ShareButton isDrawerOpen={isDrawerOpen} />
+        <items.ShareButton isDrawerOpen={isDrawerOpen} levelId={level?.id} />
         <Divider />
         <items.HelpButton isDrawerOpen={isDrawerOpen} />
         <items.ExitButton isDrawerOpen={isDrawerOpen} />
